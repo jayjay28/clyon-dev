@@ -316,6 +316,7 @@ async function route() {
     const d = snap.data();
     LIST = { id, name: d.name, why: d.why || "", off: !!d.off };
     drawList();
+    track("list_opened", { already_off: LIST.off });
   } catch (e) {
     console.error(e);
     $("#missing-msg").textContent = "Santa's list didn't load. Check your connection and try again.";
@@ -352,12 +353,16 @@ $("#add-form").addEventListener("submit", async (e) => {
   $("#share").hidden = !navigator.share;
   $("#copy").textContent = "Copy message";
   show("v-sent");
+  track("name_added", { with_reason: !!why });
 });
+$("#sms").addEventListener("click", () => track("text_it"));
 $("#copy").addEventListener("click", async () => {
+  track("message_copied");
   try { await navigator.clipboard.writeText($("#msg").textContent); $("#copy").textContent = "Copied"; }
   catch (e) { getSelection().selectAllChildren($("#msg")); $("#copy").textContent = "Select and copy"; }
 });
 $("#share").addEventListener("click", () => {
+  track("message_shared");
   navigator.share({ text: $("#msg").textContent }).catch(() => {});
 });
 $("#another").addEventListener("click", () => {
@@ -376,7 +381,7 @@ $("#pin-form").addEventListener("submit", async (e) => {
   try {
     await db();
     await F.updateDoc(F.doc(fs, "naughty", LIST.id), { off: true, offAt: F.serverTimestamp(), pin });
-    LIST.off = true; drawList();
+    LIST.off = true; drawList(); track("name_removed");
   } catch (x) {
     err("#pin-err", x && x.code === "permission-denied" ? "That PIN isn't right." : "That didn't save. Check your connection and try again.");
     offPin.clear(); offPin.focus();
@@ -425,6 +430,26 @@ if (!reduce) {
     f.style.cssText = `left:${Math.random() * 100}%;width:${s}px;height:${s}px;animation-duration:${8 + Math.random() * 9}s;animation-delay:${-Math.random() * 17}s;--dx:${(Math.random() - .5) * 60}px`;
     snow.appendChild(f);
   }
+}
+
+// ---------- visit stats: Google Analytics (property friendsgiving-clyon), on clyon.dev only ----------
+// Counts visits, where parents came from, and 6 actions. Never sends names, reasons or PINs.
+// Ad and personal-data features are off everywhere. A kid's page (#id) also stores no cookie, since children use it.
+const GA_ID = "G-3JRGP74NNE";
+function track(name, params) { if (window.gtag) gtag("event", name, params || {}); }
+if (location.hostname === "clyon.dev") {
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { dataLayer.push(arguments); };
+  gtag("js", new Date());
+  gtag("set", { allow_google_signals: false, allow_ad_personalization_signals: false });
+  const kid = !!location.hash.slice(1);
+  gtag("config", GA_ID, {
+    page_title: kid ? "Kid's list" : "Parent form",
+    page_location: location.origin + location.pathname + location.search,   // the list id after # is never sent
+    ...(kid ? { client_storage: "none" } : {})
+  });
+  const g = document.createElement("script"); g.async = true; g.src = "https://www.googletagmanager.com/gtag/js?id=" + GA_ID;
+  document.head.appendChild(g);
 }
 
 route();
