@@ -64,7 +64,7 @@ a:focus-visible, .btn:focus-visible, input:focus-visible { outline: 2.5px solid 
 .hint { font-size: .9rem; color: var(--muted); }
 .err { font-size: .95rem; color: var(--accent); font-weight: 500; }
 .card { background: var(--surface); border: 2px solid var(--fg); border-radius: 14px; padding: 16px; box-shadow: 4px 4px 0 var(--shade); display: grid; gap: 12px; }
-.linkbox { background: var(--bg); border: 1.5px dashed var(--line); border-radius: 10px; padding: 10px 12px; font-size: .95rem; word-break: break-all; user-select: all; }
+.linkbox { background: var(--bg); border: 1.5px dashed var(--line); border-radius: 10px; padding: 10px 12px; font-size: .95rem; overflow-wrap: anywhere; user-select: all; white-space: pre-line; }
 .pinshow { font: 600 1.6rem/1 var(--font-body); letter-spacing: .3em; }
 .grownups { text-align: center; font-size: .9rem; margin-top: 6px; }
 .grownups a { color: var(--muted); }
@@ -173,8 +173,8 @@ a:focus-visible, .btn:focus-visible, input:focus-visible { outline: 2.5px solid 
     <h2><span class="js-name"></span> is on the list</h2>
     <div class="card">
       <p><b>Send this to <span class="js-name"></span></b></p>
-      <div class="linkbox" id="link"></div>
-      <div class="row"><button class="btn small" id="copy">Copy link</button><button class="btn small ghost" id="share" hidden>Share…</button></div>
+      <div class="linkbox" id="msg"></div>
+      <div class="row"><a class="btn small" id="sms">Text it</a><button class="btn small ghost" id="copy">Copy message</button><button class="btn small ghost" id="share" hidden>Share…</button></div>
     </div>
     <div class="card">
       <p><b>Your PIN</b></p>
@@ -346,17 +346,19 @@ $("#add-form").addEventListener("submit", async (e) => {
   $("#add-btn").disabled = false;
   LIST = { id, name, why, off: false };
   const url = location.origin + location.pathname + "#" + id;
-  setName(name); $("#link").textContent = url; $("#pinshow").textContent = pin; $("#see").href = "#" + id;
+  const msg = `Hi ${name}, this is Santa. I heard you've been naughty. Get it together before Christmas to get off the list.\n${url}`;
+  setName(name); $("#msg").textContent = msg; $("#pinshow").textContent = pin; $("#see").href = "#" + id;
+  $("#sms").href = "sms:?&body=" + encodeURIComponent(msg);   // opens Messages with the text filled in; the parent picks who gets it
   $("#share").hidden = !navigator.share;
-  $("#copy").textContent = "Copy link";
+  $("#copy").textContent = "Copy message";
   show("v-sent");
 });
 $("#copy").addEventListener("click", async () => {
-  try { await navigator.clipboard.writeText($("#link").textContent); $("#copy").textContent = "Copied"; }
-  catch (e) { getSelection().selectAllChildren($("#link")); $("#copy").textContent = "Select and copy"; }
+  try { await navigator.clipboard.writeText($("#msg").textContent); $("#copy").textContent = "Copied"; }
+  catch (e) { getSelection().selectAllChildren($("#msg")); $("#copy").textContent = "Select and copy"; }
 });
 $("#share").addEventListener("click", () => {
-  navigator.share({ title: "Santa's Naughty List", text: "Santa has checked his list.", url: $("#link").textContent }).catch(() => {});
+  navigator.share({ text: $("#msg").textContent }).catch(() => {});
 });
 $("#another").addEventListener("click", () => {
   $("#f-name").value = ""; $("#f-why").value = ""; addPin.clear(); resetEnv(); show("v-add"); $("#f-name").focus();
