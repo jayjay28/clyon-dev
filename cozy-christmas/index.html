@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="en">
+<title>A Cozy Christmas · Family Craft &amp; Movie Night</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Wednesday, December 23, 4–8 p.m. in Union, New Jersey. Christmas pajamas, crafts, gingerbread houses and a movie. RSVP and pick what your family brings.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="All aboard for a Cozy Christmas · Wed, Dec 23">
+<meta property="og:site_name" content="clyon.dev">
+<meta property="og:description" content="Pajamas, crafts, gingerbread houses and a movie. RSVP and pick what your family brings.">
+<meta property="og:url" content="https://clyon.dev/cozy-christmas/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Shrikhand&display=swap">
+<style>
+/* One scrolling page: the night train, then the details, the RSVP, the food list, the helpers and the schedule.
+   Sections are train cars: cream cards joined by couplers on a navy night. Host view at #host. */
+:root {
+  --night: #0E1630; --sky: #16213E; --card: #FBF3E2; --line: #D8C8A8; --fg: #17090C; --muted: #5E4E46;
+  --red: #B3261E; --pine: #2F5D46; --gold: #E8B54A; --cream: #FBF3E2;
+  --display: "Shrikhand", "Cooper Black", Georgia, serif; --body: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+}
+[hidden] { display: none !important; }
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--night); }
+body { margin: 0; background: var(--night); color: var(--fg); font: 17px/1.45 var(--body); -webkit-font-smoothing: antialiased; }
+.col { max-width: 620px; margin: 0 auto; padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px)); }
+h1, h2 { font-family: var(--display); font-weight: 400; margin: 0; line-height: 1.05; text-wrap: balance; }
+h2 { font-size: clamp(28px, 7vw, 34px); color: var(--red); }
+p { margin: 0; }
+a { color: var(--red); }
+button { font: inherit; cursor: pointer; color: inherit; }
+.muted { color: var(--muted); }
+
+/* hero */
+.hero { position: relative; }
+.hero-art { display: block; width: 100%; height: auto; }
+.hero-title { position: absolute; left: 0; right: 0; top: 22%; text-align: center; padding: 0 20px; }
+.hero-title .kicker { font: 500 15px/1 var(--body); letter-spacing: .2em; text-transform: uppercase; color: var(--gold); }
+.hero-title h1 { margin-top: 8px; font-size: clamp(46px, 13vw, 72px); line-height: 1; color: var(--cream); text-shadow: 3px 3px 0 var(--red); }
+.hero-title .sub { margin-top: 10px; font: 600 clamp(18px, 4.6vw, 22px)/1.3 var(--body); color: var(--cream); }
+
+/* cars and couplers */
+.car { margin: 0 16px; background: var(--card); border: 3px solid var(--fg); border-radius: 14px; padding: 22px 18px; display: grid; gap: 14px; }
+.car.gold { background: var(--gold); margin-top: -6px; position: relative; }
+.coupler { display: flex; justify-content: center; gap: 120px; height: 22px; }
+.coupler i { width: 10px; background: #0B1124; }
+.coupler.light i { background: var(--fg); }
+
+/* details */
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; }
+.facts dt { font-weight: 500; }
+.facts dd { margin: 0; font-weight: 600; }
+.by { font-size: 15px; }
+
+/* buttons */
+.btn { min-height: 48px; padding: 0 20px; border-radius: 999px; border: 2px solid var(--fg); background: var(--pine); color: var(--cream); font-weight: 600; font-size: 16px; }
+.btn.big { min-height: 58px; width: 100%; border-width: 3px; background: var(--red); font: 400 24px/1 var(--display); box-shadow: 0 4px 0 var(--fg); transition: transform .12s, box-shadow .12s; }
+.btn.big:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--fg); }
+.btn.line { background: transparent; color: var(--fg); }
+.btn.mine { background: var(--gold); color: var(--fg); }
+.btn.small { min-height: 44px; padding: 0 16px; font-size: 15px; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.link { background: none; border: 0; padding: 10px 0; min-height: 44px; color: var(--red); text-decoration: underline; font-weight: 500; }
+:focus-visible { outline: 3px solid var(--fg); outline-offset: 2px; }
+.car.gold :focus-visible { outline-color: var(--cream); }
+
+/* golden ticket */
+.ticket { position: relative; background: var(--cream); border: 3px solid var(--fg); border-radius: 12px; padding: 18px; display: grid; gap: 8px; text-align: center; }
+.ticket::before, .ticket::after { content: ""; position: absolute; top: 50%; width: 24px; height: 24px; margin-top: -12px; border-radius: 50%; background: var(--gold); border: 3px solid var(--fg); }
+.ticket::before { left: -14px; } .ticket::after { right: -14px; }
+.ticket .admit { font: 600 13px/1 var(--body); letter-spacing: .22em; text-transform: uppercase; color: var(--red); }
+.ticket h3 { margin: 0; font: 400 26px/1.1 var(--display); }
+.ticket .addr { font-weight: 600; }
+.ticket .row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 4px; }
+.ticket.punch { animation: punch .55s cubic-bezier(.3, 1.5, .5, 1) both; }
+@keyframes punch { from { transform: scale(.7) rotate(-5deg); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* form */
+form { display: grid; gap: 16px; }
+.field { display: grid; gap: 6px; min-width: 0; }
+label, legend { font-weight: 600; padding: 0; }
+.hint { font-weight: 400; color: var(--muted); font-size: 15px; }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 8px; }
+input[type=text], input[type=email], input[type=number], textarea, select {
+  width: 100%; min-height: 48px; padding: 10px 14px; border-radius: 12px; border: 2px solid var(--line); background: #fff; color: var(--fg); font: inherit; }
+textarea { min-height: 80px; resize: vertical; }
+input:focus, textarea:focus, select:focus { border-color: var(--fg); outline: none; }
+.stepper { display: flex; align-items: center; gap: 14px; }
+.stepper button { width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--fg); background: #fff; font-size: 24px; line-height: 1; }
+.stepper output { min-width: 28px; text-align: center; font: 400 26px/1 var(--display); }
+.kid { display: grid; grid-template-columns: 1fr 88px 48px; gap: 8px; align-items: center; }
+.kid .x { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--line); background: #fff; font-size: 20px; }
+.choice { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 500; }
+.choice input { width: 22px; height: 22px; accent-color: var(--pine); margin: 0; }
+.choice .who { color: var(--muted); font-style: italic; font-weight: 400; }
+.extra { display: grid; gap: 10px; padding: 12px; border: 2px dashed var(--line); border-radius: 12px; }
+.extra .two { display: grid; grid-template-columns: 110px 1fr; gap: 8px; }
+.msg { font-weight: 500; color: var(--red); }
+.msg:empty { display: none; }
+.form-foot { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+
+/* boards */
+.progress { display: grid; gap: 6px; }
+.bar { height: 12px; border: 2px solid var(--fg); border-radius: 999px; overflow: hidden; background: #fff; }
+.bar i { display: block; height: 100%; width: 0; background: var(--pine); transition: width .5s cubic-bezier(.3, .8, .3, 1); }
+.list { display: grid; }
+.item { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1.5px dashed var(--line); min-height: 60px; }
+.item .what { flex: 1; min-width: 0; }
+.item .name { font-weight: 600; }
+.item .kind { font-size: 14px; color: var(--muted); }
+.item .who { font-size: 15px; color: var(--muted); font-style: italic; text-align: right; }
+.item .btn.pop { animation: pop .4s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes pop { from { transform: scale(.7); } to { transform: none; } }
+.also { display: grid; gap: 4px; padding-top: 10px; border-top: 1.5px dashed var(--line); }
+.also h3 { margin: 0; font-size: 15px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+
+/* schedule */
+.stop { display: flex; gap: 14px; padding: 8px 0; border-top: 1.5px dashed var(--line); }
+.stop b { width: 48px; flex: none; color: var(--red); }
+
+/* host */
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
+.tile { background: #fff; border: 2px solid var(--fg); border-radius: 12px; padding: 10px 12px; }
+.tile b { display: block; font: 400 28px/1.1 var(--display); color: var(--red); }
+.tile span { font-size: 14px; color: var(--muted); }
+.scroll { overflow-x: auto; border: 2px solid var(--line); border-radius: 12px; background: #fff; }
+table { border-collapse: collapse; font-size: 14px; min-width: 760px; width: 100%; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: var(--card); font-weight: 600; }
+.copy { display: flex; gap: 8px; }
+.copy input { flex: 1; }
+
+.toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 30px); opacity: 0; pointer-events: none;
+  background: var(--fg); color: var(--cream); padding: 12px 18px; border-radius: 999px; font-weight: 500; transition: transform .3s, opacity .3s; max-width: calc(100% - 32px); text-align: center; z-index: 20; }
+.toast.show { transform: translate(-50%, 0); opacity: 1; }
+
+/* motion: steady loops, eased, nothing jumps */
+.snow { animation: fall 16s linear infinite; }
+.snow.far { animation-duration: 26s; }
+@keyframes fall { from { transform: translateY(0); } to { transform: translateY(520px); } }
+.ties { animation: slide 1.4s linear infinite; }
+@keyframes slide { from { transform: translateX(0); } to { transform: translateX(-19px); } }
+.wheel { transform-box: fill-box; transform-origin: center; animation: spin 1.1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.arrive { animation: arrive 3.2s cubic-bezier(.16, .84, .28, 1) both; }
+@keyframes arrive { from { transform: translateX(-460px); } to { transform: none; } }
+.rock { animation: rock 1.1s ease-in-out infinite alternate; }
+@keyframes rock { from { transform: translateY(0); } to { transform: translateY(-1.6px); } }
+.puff { transform-box: fill-box; transform-origin: center; opacity: 0; animation: puff 2.4s cubic-bezier(.2, .6, .4, 1) infinite; }
+@keyframes puff { 0% { transform: translate(0, 0) scale(.35); opacity: 0; } 15% { opacity: .9; } 100% { transform: translate(-46px, -58px) scale(1.7); opacity: 0; } }
+.twinkle { animation: twinkle 3.6s ease-in-out infinite; }
+@keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+.lamp { animation: twinkle 2.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .snow, .ties, .wheel, .arrive, .rock, .puff, .twinkle, .lamp, .ticket.punch, .item .btn.pop { animation: none; }
+  .puff { opacity: 0; }
+}
+</style>
+<body>
+<main class="col">
+  <header class="hero">
+    <!--HERO--><svg class="hero-art" viewBox="0 0 390 520" aria-hidden="true" focusable="false"><rect width="390" height="520" fill="#16213E"/><circle cx="318" cy="70" r="34" fill="#F6E7B0"/><circle cx="332" cy="60" r="30" fill="#16213E"/><polygon class="twinkle" style="animation-delay:0s" points="60.0,45.0 61.9,49.5 66.7,49.8 63.0,53.0 64.1,57.7 60.0,55.1 55.9,57.7 57.0,53.0 53.3,49.8 58.1,49.5" fill="#E8B54A"/><polygon class="twinkle" style="animation-delay:1.1s" points="210.0,25.0 211.3,28.2 214.8,28.5 212.1,30.7 212.9,34.0 210.0,32.2 207.1,34.0 207.9,30.7 205.2,28.5 208.7,28.2" fill="#E8B54A"/><polygon class="twinkle" style="animation-delay:2.3s" points="150.0,92.0 151.1,94.5 153.8,94.8 151.7,96.6 152.4,99.2 150.0,97.8 147.6,99.2 148.3,96.6 146.2,94.8 148.9,94.5" fill="#E8B54A"/><polygon class="twinkle" style="animation-delay:0.6s" points="360.0,155.0 361.3,158.2 364.8,158.5 362.1,160.7 362.9,164.0 360.0,162.2 357.1,164.0 357.9,160.7 355.2,158.5 358.7,158.2" fill="#E8B54A"/><g class="snow far"><g fill="#FFFBF4" opacity="0.5"><circle cx="126" cy="78" r="1.5"/><circle cx="28" cy="279" r="1.2"/><circle cx="23" cy="264" r="0.8"/><circle cx="169" cy="36" r="0.9"/><circle cx="166" cy="430" r="0.9"/><circle cx="87" cy="326" r="1.7"/><circle cx="225" cy="206" r="1.8"/><circle cx="18" cy="446" r="1.1"/><circle cx="56" cy="61" r="1.1"/><circle cx="318" cy="94" r="1.4"/><circle cx="249" cy="194" r="1.3"/><circle cx="24" cy="31" r="1.0"/><circle cx="265" cy="222" r="1.1"/><circle cx="228" cy="236" r="1.1"/><circle cx="310" cy="363" r="1.0"/><circle cx="224" cy="273" r="1.7"/><circle cx="284" cy="150" r="1.8"/><circle cx="46" cy="217" r="1.6"/><circle cx="59" cy="254" r="0.8"/><circle cx="261" cy="398" r="1.4"/><circle cx="341" cy="163" r="1.5"/><circle cx="232" cy="302" r="1.3"/><circle cx="328" cy="491" r="1.3"/><circle cx="259" cy="32" r="1.5"/><circle cx="252" cy="516" r="1.6"/><circle cx="111" cy="201" r="1.5"/><circle cx="9" cy="240" r="1.0"/><circle cx="46" cy="31" r="1.6"/><circle cx="50" cy="129" r="1.2"/><circle cx="340" cy="42" r="1.2"/><circle cx="214" cy="459" r="1.6"/><circle cx="337" cy="145" r="1.2"/><circle cx="140" cy="460" r="1.8"/><circle cx="59" cy="92" r="1.0"/><circle cx="91" cy="252" r="1.4"/><circle cx="102" cy="2" r="1.2"/><circle cx="144" cy="294" r="1.8"/><circle cx="269" cy="268" r="1.4"/><circle cx="264" cy="28" r="1.7"/><circle cx="304" cy="455" r="1.6"/><g transform="translate(0 -520)"><circle cx="126" cy="78" r="1.5"/><circle cx="28" cy="279" r="1.2"/><circle cx="23" cy="264" r="0.8"/><circle cx="169" cy="36" r="0.9"/><circle cx="166" cy="430" r="0.9"/><circle cx="87" cy="326" r="1.7"/><circle cx="225" cy="206" r="1.8"/><circle cx="18" cy="446" r="1.1"/><circle cx="56" cy="61" r="1.1"/><circle cx="318" cy="94" r="1.4"/><circle cx="249" cy="194" r="1.3"/><circle cx="24" cy="31" r="1.0"/><circle cx="265" cy="222" r="1.1"/><circle cx="228" cy="236" r="1.1"/><circle cx="310" cy="363" r="1.0"/><circle cx="224" cy="273" r="1.7"/><circle cx="284" cy="150" r="1.8"/><circle cx="46" cy="217" r="1.6"/><circle cx="59" cy="254" r="0.8"/><circle cx="261" cy="398" r="1.4"/><circle cx="341" cy="163" r="1.5"/><circle cx="232" cy="302" r="1.3"/><circle cx="328" cy="491" r="1.3"/><circle cx="259" cy="32" r="1.5"/><circle cx="252" cy="516" r="1.6"/><circle cx="111" cy="201" r="1.5"/><circle cx="9" cy="240" r="1.0"/><circle cx="46" cy="31" r="1.6"/><circle cx="50" cy="129" r="1.2"/><circle cx="340" cy="42" r="1.2"/><circle cx="214" cy="459" r="1.6"/><circle cx="337" cy="145" r="1.2"/><circle cx="140" cy="460" r="1.8"/><circle cx="59" cy="92" r="1.0"/><circle cx="91" cy="252" r="1.4"/><circle cx="102" cy="2" r="1.2"/><circle cx="144" cy="294" r="1.8"/><circle cx="269" cy="268" r="1.4"/><circle cx="264" cy="28" r="1.7"/><circle cx="304" cy="455" r="1.6"/></g></g></g><path d="M0,430 Q90,404 200,424 T390,416 L390,520 L0,520 Z" fill="#E9EEF7"/><g transform="translate(6 352) scale(.86)"><rect x="-20" y="92" width="480" height="6" fill="#4A3A3A"/><g transform="translate(0 96)"><g class="ties"><rect x="0" y="0" width="10" height="5" fill="#6B4A3A"/><rect x="19" y="0" width="10" height="5" fill="#6B4A3A"/><rect x="38" y="0" width="10" height="5" fill="#6B4A3A"/><rect x="57" y="0" width="10" height="5" fill="#6B4A3A"/><rect x="76" y="0" width="10" height="5" fill="#6B4A3A"/><rect x="95" y="0" width="10" height="5" fill="#6B4A3A"/><rect x="114" y="0" width="10" height="5" fill="#6B4A3A"/><rect x="133" y="0" width="10" height="5" fill="#6B4A3A"/><rect x="152" y="0" width="10" height="5" fill="#6B4A3A"/><rect x="171" y="0" width="10" height="5" fill="#6B4A3A"/><rect x="190" y="0" width="10" height="5" fill="#6B4A3A"/><rect x="209" y="0" width="10" height="5" fill="#6B4A3A"/><rect x="228" y="0" width="10" height="5" fill="#6B4A3A"/><rect x="247" y="0" width="10" height="5" fill="#6B4A3A"/><rect x="266" y="0" width="10" height="5" fill="#6B4A3A"/><rect x="285" y="0" width="10" height="5" fill="#6B4A3A"/><rect x="304" y="0" width="10" height="5" fill="#6B4A3A"/><rect x="323" y="0" width="10" height="5" fill="#6B4A3A"/><rect x="342" y="0" width="10" height="5" fill="#6B4A3A"/><rect x="361" y="0" width="10" height="5" fill="#6B4A3A"/><rect x="380" y="0" width="10" height="5" fill="#6B4A3A"/><rect x="399" y="0" width="10" height="5" fill="#6B4A3A"/><rect x="418" y="0" width="10" height="5" fill="#6B4A3A"/><rect x="437" y="0" width="10" height="5" fill="#6B4A3A"/><rect x="456" y="0" width="10" height="5" fill="#6B4A3A"/><rect x="475" y="0" width="10" height="5" fill="#6B4A3A"/><rect x="494" y="0" width="10" height="5" fill="#6B4A3A"/><rect x="513" y="0" width="10" height="5" fill="#6B4A3A"/><rect x="532" y="0" width="10" height="5" fill="#6B4A3A"/><rect x="551" y="0" width="10" height="5" fill="#6B4A3A"/><rect x="570" y="0" width="10" height="5" fill="#6B4A3A"/><rect x="589" y="0" width="10" height="5" fill="#6B4A3A"/><rect x="608" y="0" width="10" height="5" fill="#6B4A3A"/><rect x="627" y="0" width="10" height="5" fill="#6B4A3A"/><rect x="646" y="0" width="10" height="5" fill="#6B4A3A"/><rect x="665" y="0" width="10" height="5" fill="#6B4A3A"/><rect x="684" y="0" width="10" height="5" fill="#6B4A3A"/><rect x="703" y="0" width="10" height="5" fill="#6B4A3A"/><rect x="722" y="0" width="10" height="5" fill="#6B4A3A"/><rect x="741" y="0" width="10" height="5" fill="#6B4A3A"/><rect x="760" y="0" width="10" height="5" fill="#6B4A3A"/><rect x="779" y="0" width="10" height="5" fill="#6B4A3A"/><rect x="798" y="0" width="10" height="5" fill="#6B4A3A"/><rect x="817" y="0" width="10" height="5" fill="#6B4A3A"/></g></g><g class="arrive"><g class="smoke"><circle class="puff" style="animation-delay:0.0s" cx="382" cy="-2" r="11" fill="#E8E4F0"/><circle class="puff" style="animation-delay:-0.8s" cx="382" cy="-2" r="11" fill="#E8E4F0"/><circle class="puff" style="animation-delay:-1.6s" cx="382" cy="-2" r="11" fill="#E8E4F0"/></g><g class="rock"><rect x="8" y="18" width="200" height="64" rx="8" fill="#2F5D46" stroke="#17090C" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><rect x="4" y="10" width="208" height="12" rx="5" fill="#B3261E" stroke="#17090C" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(18 28)"><rect width="54" height="40" rx="6" fill="#F6D98A"/><clipPath id="w1"><rect width="54" height="40" rx="6"/></clipPath><g clip-path="url(#w1)"><g transform="translate(27 37) scale(0.34)"><rect x="-34" y="-50" width="68" height="50" fill="#B86B3A" stroke="#17090C" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M-44,-46 L0,-88 L44,-46 Z" fill="#FFFBF4" stroke="#17090C" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M-30,-56 L0,-80 L30,-56" fill="none" stroke="#C9302C" stroke-width="4" stroke-dasharray="5 5"/><rect x="-10" y="-26" width="20" height="26" rx="9" fill="#7A2E1A" stroke="#17090C" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><rect x="-28" y="-42" width="14" height="12" fill="#F6D98A" stroke="#17090C" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><rect x="14" y="-42" width="14" height="12" fill="#F6D98A" stroke="#17090C" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g></g><rect width="54" height="40" rx="6" fill="none" stroke="#17090C" stroke-width="3"/></g><g transform="translate(81 28)"><rect width="54" height="40" rx="6" fill="#F6D98A"/><clipPath id="w2"><rect width="54" height="40" rx="6"/></clipPath><g clip-path="url(#w2)"><g transform="translate(27 24)"><rect x="-6" y="-17" width="12" height="8" rx="2" fill="#E8B54A" stroke="#17090C" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle r="11" fill="#C9302C" stroke="#17090C" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M-9,-3 Q0,5 9,-3" fill="none" stroke="#FFFBF4" stroke-width="3"/></g><g transform="translate(12 30)"><rect x="-6" y="-13" width="12" height="8" rx="2" fill="#E8B54A" stroke="#17090C" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle r="7" fill="#4E8C5E" stroke="#17090C" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M-5,-3 Q0,5 5,-3" fill="none" stroke="#FFFBF4" stroke-width="3"/></g><g transform="translate(42 31)"><rect x="-6" y="-13" width="12" height="8" rx="2" fill="#E8B54A" stroke="#17090C" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle r="7" fill="#E8B54A" stroke="#17090C" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M-5,-3 Q0,5 5,-3" fill="none" stroke="#FFFBF4" stroke-width="3"/></g></g><rect width="54" height="40" rx="6" fill="none" stroke="#17090C" stroke-width="3"/></g><g transform="translate(144 28)"><rect width="54" height="40" rx="6" fill="#F6D98A"/><clipPath id="w3"><rect width="54" height="40" rx="6"/></clipPath><g clip-path="url(#w3)"><g transform="translate(25 38) scale(0.5)"><path d="M22,-38 q20,0 20,14 q0,14 -20,12" fill="none" stroke="#17090C" stroke-width="7"/><path d="M22,-38 q20,0 20,14 q0,14 -20,12" fill="none" stroke="#C9302C" stroke-width="3"/><rect x="-26" y="-48" width="50" height="48" rx="6" fill="#C9302C" stroke="#17090C" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><rect x="-22" y="-56" width="14" height="12" rx="3" fill="#FFFBF4" stroke="#17090C" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><rect x="-4" y="-58" width="14" height="12" rx="3" fill="#FFFBF4" stroke="#17090C" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g></g><rect width="54" height="40" rx="6" fill="none" stroke="#17090C" stroke-width="3"/></g><rect x="208" y="64" width="16" height="6" rx="2" fill="#17090C"/><g transform="translate(42 84)"><g class="wheel"><circle r="11" fill="#0E1630" stroke="#17090C" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M0,0 L8.6,0.0" stroke="#E8B54A" stroke-width="2.5"/><path d="M0,0 L4.3,7.4" stroke="#E8B54A" stroke-width="2.5"/><path d="M0,0 L-4.3,7.4" stroke="#E8B54A" stroke-width="2.5"/><path d="M0,0 L-8.6,0.0" stroke="#E8B54A" stroke-width="2.5"/><path d="M0,0 L-4.3,-7.4" stroke="#E8B54A" stroke-width="2.5"/><path d="M0,0 L4.3,-7.4" stroke="#E8B54A" stroke-width="2.5"/><circle r="3.1" fill="#E8B54A" stroke="#17090C" stroke-width="2"/></g></g><g transform="translate(174 84)"><g class="wheel"><circle r="11" fill="#0E1630" stroke="#17090C" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M0,0 L8.6,0.0" stroke="#E8B54A" stroke-width="2.5"/><path d="M0,0 L4.3,7.4" stroke="#E8B54A" stroke-width="2.5"/><path d="M0,0 L-4.3,7.4" stroke="#E8B54A" stroke-width="2.5"/><path d="M0,0 L-8.6,0.0" stroke="#E8B54A" stroke-width="2.5"/><path d="M0,0 L-4.3,-7.4" stroke="#E8B54A" stroke-width="2.5"/><path d="M0,0 L4.3,-7.4" stroke="#E8B54A" stroke-width="2.5"/><circle r="3.1" fill="#E8B54A" stroke="#17090C" stroke-width="2"/></g></g><rect x="222" y="8" width="74" height="74" rx="6" fill="#B3261E" stroke="#17090C" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><rect x="218" y="0" width="82" height="12" rx="5" fill="#17090C"/><g transform="translate(232 20)"><rect width="54" height="38" rx="6" fill="#F6D98A"/><clipPath id="w4"><rect width="54" height="38" rx="6"/></clipPath><g clip-path="url(#w4)"><g transform="translate(2.4 -38) scale(.22)"><g><g><g>
+<g>
+<path d="M97,376 L106,376 L106,398 L97,398 Z" fill="#FFFBF4"/><path d="M97,376 L106,376 L106,398 L97,398 Z" fill="#8A5436" transform="translate(2 2)"/><path d="M97,376 L106,376 L106,398 L97,398 Z" fill="none" stroke="#17090C" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M92,394 L107,394 L108,410 L86,410 C85,402 88,396 92,394 Z" fill="#FFFBF4"/><path d="M92,394 L107,394 L108,410 L86,410 C85,402 88,396 92,394 Z" fill="#FFFBF4" transform="translate(2 2)"/><path d="M92,394 L107,394 L108,410 L86,410 C85,402 88,396 92,394 Z" fill="none" stroke="#17090C" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g>
+<path d="M 123.0,376 L 114.0,376 L 114.0,398 L 123.0,398 Z" fill="#FFFBF4"/><path d="M 123.0,376 L 114.0,376 L 114.0,398 L 123.0,398 Z" fill="#8A5436" transform="translate(2 2)"/><path d="M 123.0,376 L 114.0,376 L 114.0,398 L 123.0,398 Z" fill="none" stroke="#17090C" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 128.0,394 L 113.0,394 L 112.0,410 L 134.0,410 C 135.0,402 132.0,396 128.0,394 Z" fill="#FFFBF4"/><path d="M 128.0,394 L 113.0,394 L 112.0,410 L 134.0,410 C 135.0,402 132.0,396 128.0,394 Z" fill="#FFFBF4" transform="translate(2 2)"/><path d="M 128.0,394 L 113.0,394 L 112.0,410 L 134.0,410 C 135.0,402 132.0,396 128.0,394 Z" fill="none" stroke="#17090C" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g>
+<path d="M165.4,287.4 Q168.9,305.2 149.4,310.1 Q142.5,327.2 122.9,322.7 Q107.3,334.4 92.9,321.7 Q72.9,324.8 67.5,307.3 Q48.4,301.1 53.4,283.5 Q40.5,269.6 54.6,256.6 Q51.1,238.8 70.6,233.9 Q77.5,216.8 97.1,221.3 Q112.7,209.6 127.1,222.3 Q147.1,219.2 152.5,236.7 Q171.6,242.9 166.6,260.5 Q179.5,274.4 165.4,287.4 Z" fill="#17090C"/>
+<path d="M67.4,314.9 C67.4,307.9 76.2,307.9 76.2,313.6 C76.2,318.0 70.4,318.0 70.9,313.2 M51.1,298.1 C51.1,289.5 61.9,289.5 61.9,296.5 C61.9,301.9 54.9,301.9 55.5,296.0 M43.7,277.3 C43.7,267.1 56.5,267.1 56.5,275.4 C56.5,281.8 48.2,281.8 48.8,274.8 M48.7,255.2 C48.7,247.3 58.4,247.3 58.4,253.7 C58.4,258.6 52.1,258.6 52.6,253.2 M60.4,236.8 C60.4,227.4 72.1,227.4 72.1,235.0 C72.1,240.9 64.5,240.9 65.1,234.4 M81.8,223.8 C81.8,216.7 90.6,216.7 90.6,222.4 C90.6,226.8 84.9,226.8 85.3,222.0 M104.6,219.6 C104.6,211.0 115.4,211.0 115.4,218.0 C115.4,223.4 108.4,223.4 108.9,217.5 M127.4,224.4 C127.4,214.1 140.2,214.1 140.2,222.4 C140.2,228.8 131.9,228.8 132.6,221.8 M148.8,236.5 C148.8,228.7 158.6,228.7 158.6,235.0 C158.6,239.9 152.3,239.9 152.8,234.5 M160.6,255.5 C160.6,246.1 172.3,246.1 172.3,253.7 C172.3,259.6 164.7,259.6 165.3,253.1 M165.5,276.7 C165.5,269.7 174.3,269.7 174.3,275.4 C174.3,279.8 168.6,279.8 169.0,275.0 M158.1,298.1 C158.1,289.5 168.9,289.5 168.9,296.5 C168.9,301.9 161.8,301.9 162.4,296.0 M141.9,315.5 C141.9,305.3 154.6,305.3 154.6,313.6 C154.6,320.0 146.3,320.0 147.0,313.0" fill="none" stroke="#17090C" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g>
+<path d="M103,318 L117,318 L117,330 L103,330 Z" fill="#FFFBF4"/><path d="M103,318 L117,318 L117,330 L103,330 Z" fill="#8A5436" transform="translate(2 2)"/><path d="M103,318 L117,318 L117,330 L103,330 Z" fill="none" stroke="#17090C" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M84,330 C90,322 130,322 136,330 L146,346 L136,352 L134,342 L134,356 L86,356 L86,342 L84,352 L74,346 Z" fill="#FFFBF4"/><path d="M84,330 C90,322 130,322 136,330 L146,346 L136,352 L134,342 L134,356 L86,356 L86,342 L84,352 L74,346 Z" fill="#FFFBF4" transform="translate(4 3)"/><path d="M84,330 C90,322 130,322 136,330 L146,346 L136,352 L134,342 L134,356 L86,356 L86,342 L84,352 L74,346 Z" fill="none" stroke="#17090C" stroke-width="4.3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="110" y="347" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="7.4" fill="#3D7FD9">BIRTHDAY</text>
+<g>
+<path d="M80,352 L140,352 C154,360 162,370 164,380 C156,386 150,380 144,386 C136,380 128,388 120,382 C112,388 104,382 98,388 C90,382 82,388 76,382 C70,386 62,384 56,380 C58,370 66,360 80,352 Z" fill="#FFFBF4"/><path d="M80,352 L140,352 C154,360 162,370 164,380 C156,386 150,380 144,386 C136,380 128,388 120,382 C112,388 104,382 98,388 C90,382 82,388 76,382 C70,386 62,384 56,380 C58,370 66,360 80,352 Z" fill="#B5CFEA" transform="translate(5 4)"/><path d="M80,352 L140,352 C154,360 162,370 164,380 C156,386 150,380 144,386 C136,380 128,388 120,382 C112,388 104,382 98,388 C90,382 82,388 76,382 C70,386 62,384 56,380 C58,370 66,360 80,352 Z" fill="none" stroke="#17090C" stroke-width="4.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M80,352 L140,352" fill="none" stroke="#17090C" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g>
+<path d="M136,336 C142,348 146,360 146,372 L136,372 C136,362 134,352 130,344 Z" fill="#FFFBF4"/><path d="M136,336 C142,348 146,360 146,372 L136,372 C136,362 134,352 130,344 Z" fill="#8A5436" transform="translate(2 2)"/><path d="M136,336 C142,348 146,360 146,372 L136,372 C136,362 134,352 130,344 Z" fill="none" stroke="#17090C" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M149.00,376.00 C149.00,379.31 145.87,382.00 142.00,382.00 C138.13,382.00 135.00,379.31 135.00,376.00 C135.00,372.69 138.13,370.00 142.00,370.00 C145.87,370.00 149.00,372.69 149.00,376.00 Z" fill="#FFFBF4"/><path d="M149.00,376.00 C149.00,379.31 145.87,382.00 142.00,382.00 C138.13,382.00 135.00,379.31 135.00,376.00 C135.00,372.69 138.13,370.00 142.00,370.00 C145.87,370.00 149.00,372.69 149.00,376.00 Z" fill="#8A5436" transform="translate(2 2)"/><path d="M149.00,376.00 C149.00,379.31 145.87,382.00 142.00,382.00 C138.13,382.00 135.00,379.31 135.00,376.00 C135.00,372.69 138.13,370.00 142.00,370.00 C145.87,370.00 149.00,372.69 149.00,376.00 Z" fill="none" stroke="#17090C" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g>
+<path d="M84,334 C76,338 70,342 66,332 L74,326 C76,330 78,330 82,326 Z" fill="#FFFBF4"/><path d="M84,334 C76,338 70,342 66,332 L74,326 C76,330 78,330 82,326 Z" fill="#8A5436" transform="translate(2 2)"/><path d="M84,334 C76,338 70,342 66,332 L74,326 C76,330 78,330 82,326 Z" fill="none" stroke="#17090C" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+<g>
+<path d="M52,302 L80,302 L76,322 L56,322 Z" fill="#FFFBF4"/><path d="M52,302 L80,302 L76,322 L56,322 Z" fill="#C46E3E" transform="translate(3 2)"/><path d="M52,302 L80,302 L76,322 L56,322 Z" fill="none" stroke="#17090C" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M60,304 L61,320 M66,304 L66,320 M72,304 L71,320" fill="none" stroke="#17090C" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M49,304 C46,290 56,284 66,286 C76,284 86,290 83,304 Z" fill="#FFFBF4"/><path d="M49,304 C46,290 56,284 66,286 C76,284 86,290 83,304 Z" fill="#7A3E24" transform="translate(3 2)"/><path d="M49,304 C46,290 56,284 66,286 C76,284 86,290 83,304 Z" fill="none" stroke="#17090C" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="58" cy="296" r="1.8" fill="#F2D27E"/><circle cx="67" cy="292" r="1.8" fill="#F28FA0"/><circle cx="75" cy="297" r="1.8" fill="#9FD3F0"/>
+<text x="66" y="284" text-anchor="middle" font-family="Shrikhand, serif" font-size="24" fill="#F2A23C" stroke="#17090C" stroke-width="1.6" paint-order="stroke">3</text>
+<path d="M66,262 C62,257 63,252 66,247 C69,252 70,257 66,262 Z" fill="#F8D86E" stroke="#17090C" stroke-width="2"/>
+<path d="M74.00,326.00 C74.00,329.87 70.42,333.00 66.00,333.00 C61.58,333.00 58.00,329.87 58.00,326.00 C58.00,322.13 61.58,319.00 66.00,319.00 C70.42,319.00 74.00,322.13 74.00,326.00 Z" fill="#FFFBF4"/><path d="M74.00,326.00 C74.00,329.87 70.42,333.00 66.00,333.00 C61.58,333.00 58.00,329.87 58.00,326.00 C58.00,322.13 61.58,319.00 66.00,319.00 C70.42,319.00 74.00,322.13 74.00,326.00 Z" fill="#8A5436" transform="translate(2 2)"/><path d="M74.00,326.00 C74.00,329.87 70.42,333.00 66.00,333.00 C61.58,333.00 58.00,329.87 58.00,326.00 C58.00,322.13 61.58,319.00 66.00,319.00 C70.42,319.00 74.00,322.13 74.00,326.00 Z" fill="none" stroke="#17090C" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/>
+</g></g></g>
+<g>
+<path d="M148.00,288.00 C148.00,308.44 130.99,325.00 110.00,325.00 C89.01,325.00 72.00,308.44 72.00,288.00 C72.00,267.56 89.01,251.00 110.00,251.00 C130.99,251.00 148.00,267.56 148.00,288.00 Z" fill="#FFFBF4"/><path d="M148.00,288.00 C148.00,308.44 130.99,325.00 110.00,325.00 C89.01,325.00 72.00,308.44 72.00,288.00 C72.00,267.56 89.01,251.00 110.00,251.00 C130.99,251.00 148.00,267.56 148.00,288.00 Z" fill="#8A5436" transform="translate(5 4)"/><path d="M148.00,288.00 C148.00,308.44 130.99,325.00 110.00,325.00 C89.01,325.00 72.00,308.44 72.00,288.00 C72.00,267.56 89.01,251.00 110.00,251.00 C130.99,251.00 148.00,267.56 148.00,288.00 Z" fill="none" stroke="#17090C" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M70,286 C68,256 88,243 110,243 C132,243 152,256 150,286 C146,272 132,263 110,263 C88,263 74,272 70,286 Z" fill="#17090C"/>
+
+<path d="M88,272 Q96,266 104,270 M116,270 Q124,266 132,272" fill="none" stroke="#17090C" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+<g><path d="M105.50,286.00 C105.50,291.25 101.25,295.50 96.00,295.50 C90.75,295.50 86.50,291.25 86.50,286.00 C86.50,280.75 90.75,276.50 96.00,276.50 C101.25,276.50 105.50,280.75 105.50,286.00 Z" fill="#FFFFFF"/><path d="M105.50,286.00 C105.50,291.25 101.25,295.50 96.00,295.50 C90.75,295.50 86.50,291.25 86.50,286.00 C86.50,280.75 90.75,276.50 96.00,276.50 C101.25,276.50 105.50,280.75 105.50,286.00 Z" fill="none" stroke="#17090C" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="97.5" cy="286.5" r="4.6" fill="#17090C"/><circle cx="99.3" cy="284.7" r="1.5" fill="#FFFFFF"/></g>
+<g><path d="M133.50,286.00 C133.50,291.25 129.25,295.50 124.00,295.50 C118.75,295.50 114.50,291.25 114.50,286.00 C114.50,280.75 118.75,276.50 124.00,276.50 C129.25,276.50 133.50,280.75 133.50,286.00 Z" fill="#FFFFFF"/><path d="M133.50,286.00 C133.50,291.25 129.25,295.50 124.00,295.50 C118.75,295.50 114.50,291.25 114.50,286.00 C114.50,280.75 118.75,276.50 124.00,276.50 C129.25,276.50 133.50,280.75 133.50,286.00 Z" fill="none" stroke="#17090C" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="125.5" cy="286.5" r="4.6" fill="#17090C"/><circle cx="127.3" cy="284.7" r="1.5" fill="#FFFFFF"/></g>
+<path d="M111.0,296.0 C109.8,299.6 106.8,302.6 108.0,305.0 C109.2,307.4 113.4,307.4 114.0,304.4 C114.6,302.0 111.6,301.4 110.7,303.2 C110.1,304.4 111.6,305.0 112.2,304.4" fill="none" stroke="#17090C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M97.0,310 C102.2,323.5 117.8,323.5 123.0,310 C116.5,313.15 103.5,313.15 97.0,310 Z" fill="#8A2C2C"/><path d="M103.76,318.55 C106.88,315.4 113.12,315.4 116.24,318.55 C112.6,320.08 107.4,320.08 103.76,318.55 Z" fill="#E68C8C"/><path d="M97.0,310 C102.2,323.5 117.8,323.5 123.0,310 C116.5,313.15 103.5,313.15 97.0,310 Z" fill="none" stroke="#17090C" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="84" cy="304" r="5.5" fill="#E07A7A" opacity=".55"/><circle cx="136" cy="304" r="5.5" fill="#E07A7A" opacity=".55"/>
+</g></g></g></g><g transform="translate(112 214) rotate(-6) scale(0.96)"><path d="M-42,0 C-38,-44 -12,-84 22,-94 C44,-100 64,-84 66,-62 C54,-72 38,-66 32,-50 C28,-32 36,-14 42,0 Z" fill="#C9302C" stroke="#17090C" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="66" cy="-62" r="15" fill="#FFFBF4" stroke="#17090C" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/><rect x="-52" y="-12" width="104" height="26" rx="13" fill="#FFFBF4" stroke="#17090C" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/></g></g></g><rect width="54" height="38" rx="6" fill="none" stroke="#17090C" stroke-width="3"/></g><rect x="292" y="32" width="120" height="50" rx="22" fill="#16213E" stroke="#17090C" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><rect x="322" y="32" width="6" height="50" fill="#E8B54A" stroke="#17090C" stroke-width="2"/><rect x="352" y="32" width="6" height="50" fill="#E8B54A" stroke="#17090C" stroke-width="2"/><rect x="382" y="32" width="6" height="50" fill="#E8B54A" stroke="#17090C" stroke-width="2"/><path d="M372,32 L366,4 L398,4 L392,32 Z" fill="#17090C"/><circle class="lamp" cx="412" cy="57" r="9" fill="#FFF1B8" stroke="#17090C" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M408,82 L434,94 L408,94 Z" fill="#E8B54A" stroke="#17090C" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(242 80)"><g class="wheel"><circle r="14" fill="#0E1630" stroke="#17090C" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M0,0 L10.9,0.0" stroke="#E8B54A" stroke-width="2.5"/><path d="M0,0 L5.5,9.5" stroke="#E8B54A" stroke-width="2.5"/><path d="M0,0 L-5.5,9.5" stroke="#E8B54A" stroke-width="2.5"/><path d="M0,0 L-10.9,0.0" stroke="#E8B54A" stroke-width="2.5"/><path d="M0,0 L-5.5,-9.5" stroke="#E8B54A" stroke-width="2.5"/><path d="M0,0 L5.5,-9.5" stroke="#E8B54A" stroke-width="2.5"/><circle r="3.9" fill="#E8B54A" stroke="#17090C" stroke-width="2"/></g></g><g transform="translate(278 80)"><g class="wheel"><circle r="14" fill="#0E1630" stroke="#17090C" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M0,0 L10.9,0.0" stroke="#E8B54A" stroke-width="2.5"/><path d="M0,0 L5.5,9.5" stroke="#E8B54A" stroke-width="2.5"/><path d="M0,0 L-5.5,9.5" stroke="#E8B54A" stroke-width="2.5"/><path d="M0,0 L-10.9,0.0" stroke="#E8B54A" stroke-width="2.5"/><path d="M0,0 L-5.5,-9.5" stroke="#E8B54A" stroke-width="2.5"/><path d="M0,0 L5.5,-9.5" stroke="#E8B54A" stroke-width="2.5"/><circle r="3.9" fill="#E8B54A" stroke="#17090C" stroke-width="2"/></g></g><g transform="translate(334 83)"><g class="wheel"><circle r="11" fill="#0E1630" stroke="#17090C" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M0,0 L8.6,0.0" stroke="#E8B54A" stroke-width="2.5"/><path d="M0,0 L4.3,7.4" stroke="#E8B54A" stroke-width="2.5"/><path d="M0,0 L-4.3,7.4" stroke="#E8B54A" stroke-width="2.5"/><path d="M0,0 L-8.6,0.0" stroke="#E8B54A" stroke-width="2.5"/><path d="M0,0 L-4.3,-7.4" stroke="#E8B54A" stroke-width="2.5"/><path d="M0,0 L4.3,-7.4" stroke="#E8B54A" stroke-width="2.5"/><circle r="3.1" fill="#E8B54A" stroke="#17090C" stroke-width="2"/></g></g><g transform="translate(372 83)"><g class="wheel"><circle r="11" fill="#0E1630" stroke="#17090C" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M0,0 L8.6,0.0" stroke="#E8B54A" stroke-width="2.5"/><path d="M0,0 L4.3,7.4" stroke="#E8B54A" stroke-width="2.5"/><path d="M0,0 L-4.3,7.4" stroke="#E8B54A" stroke-width="2.5"/><path d="M0,0 L-8.6,0.0" stroke="#E8B54A" stroke-width="2.5"/><path d="M0,0 L-4.3,-7.4" stroke="#E8B54A" stroke-width="2.5"/><path d="M0,0 L4.3,-7.4" stroke="#E8B54A" stroke-width="2.5"/><circle r="3.1" fill="#E8B54A" stroke="#17090C" stroke-width="2"/></g></g></g></g></g><g class="snow near"><g fill="#FFFBF4" opacity="0.85"><circle cx="93" cy="283" r="2.2"/><circle cx="236" cy="325" r="1.7"/><circle cx="5" cy="435" r="2.0"/><circle cx="91" cy="518" r="2.4"/><circle cx="326" cy="248" r="2.6"/><circle cx="59" cy="330" r="3.0"/><circle cx="204" cy="385" r="2.7"/><circle cx="25" cy="394" r="2.5"/><circle cx="117" cy="16" r="3.0"/><circle cx="184" cy="374" r="3.0"/><circle cx="279" cy="479" r="2.2"/><circle cx="312" cy="231" r="3.1"/><circle cx="343" cy="51" r="1.8"/><circle cx="85" cy="502" r="2.3"/><circle cx="244" cy="157" r="2.4"/><circle cx="150" cy="182" r="2.5"/><circle cx="228" cy="470" r="2.7"/><circle cx="362" cy="445" r="3.2"/><circle cx="262" cy="85" r="3.0"/><circle cx="376" cy="470" r="2.5"/><circle cx="278" cy="110" r="2.9"/><circle cx="224" cy="148" r="1.7"/><circle cx="333" cy="515" r="1.7"/><circle cx="312" cy="213" r="1.8"/><circle cx="115" cy="400" r="3.0"/><circle cx="17" cy="320" r="1.7"/><circle cx="280" cy="172" r="3.0"/><circle cx="382" cy="263" r="3.2"/><circle cx="121" cy="40" r="2.6"/><circle cx="12" cy="103" r="2.3"/><circle cx="238" cy="81" r="1.7"/><circle cx="338" cy="163" r="3.1"/><circle cx="350" cy="196" r="2.3"/><circle cx="203" cy="335" r="2.6"/><g transform="translate(0 -520)"><circle cx="93" cy="283" r="2.2"/><circle cx="236" cy="325" r="1.7"/><circle cx="5" cy="435" r="2.0"/><circle cx="91" cy="518" r="2.4"/><circle cx="326" cy="248" r="2.6"/><circle cx="59" cy="330" r="3.0"/><circle cx="204" cy="385" r="2.7"/><circle cx="25" cy="394" r="2.5"/><circle cx="117" cy="16" r="3.0"/><circle cx="184" cy="374" r="3.0"/><circle cx="279" cy="479" r="2.2"/><circle cx="312" cy="231" r="3.1"/><circle cx="343" cy="51" r="1.8"/><circle cx="85" cy="502" r="2.3"/><circle cx="244" cy="157" r="2.4"/><circle cx="150" cy="182" r="2.5"/><circle cx="228" cy="470" r="2.7"/><circle cx="362" cy="445" r="3.2"/><circle cx="262" cy="85" r="3.0"/><circle cx="376" cy="470" r="2.5"/><circle cx="278" cy="110" r="2.9"/><circle cx="224" cy="148" r="1.7"/><circle cx="333" cy="515" r="1.7"/><circle cx="312" cy="213" r="1.8"/><circle cx="115" cy="400" r="3.0"/><circle cx="17" cy="320" r="1.7"/><circle cx="280" cy="172" r="3.0"/><circle cx="382" cy="263" r="3.2"/><circle cx="121" cy="40" r="2.6"/><circle cx="12" cy="103" r="2.3"/><circle cx="238" cy="81" r="1.7"/><circle cx="338" cy="163" r="3.1"/><circle cx="350" cy="196" r="2.3"/><circle cx="203" cy="335" r="2.6"/></g></g></g></svg><!--/HERO-->
+    <div class="hero-title">
+      <div class="kicker">You're invited to</div>
+      <h1>A Cozy Christmas</h1>
+      <div class="sub">Family Craft &amp; Movie Night</div>
+    </div>
+  </header>
+
+  <section class="car gold" aria-label="Event details">
+    <dl class="facts">
+      <dt>When</dt><dd>Wednesday, Dec 23 · 4–8 p.m.</dd>
+      <dt>Where</dt><dd>Union, New Jersey <span class="by" style="font-weight:400">(full address sent after you RSVP)</span></dd>
+      <dt>Wear</dt><dd>Christmas pajamas, grown-ups too</dd>
+    </dl>
+    <p>Join us for crafts, gingerbread houses, Christmas games and a cozy showing of <i>The Polar Express</i>. Every family brings one thing, so the night belongs to all of us.</p>
+    <p class="by">Please RSVP by Sunday, December 20.</p>
+    <div id="cta"></div>
+  </section>
+  <div class="coupler" aria-hidden="true"><i></i><i></i></div>
+
+  <section class="car" id="rsvp" aria-labelledby="rsvp-h" hidden>
+    <h2 id="rsvp-h">Your family</h2>
+    <form id="rsvp-form" novalidate>
+      <div class="field"><label for="f-family">Family name</label><input id="f-family" type="text" maxlength="60" placeholder="The Rivera family" autocomplete="family-name" required></div>
+      <div class="field"><label for="f-parent">Your name</label><input id="f-parent" type="text" maxlength="60" autocomplete="name" required></div>
+      <div class="field"><label for="f-email">Email <span class="hint">for your confirmation and the address</span></label><input id="f-email" type="email" maxlength="120" autocomplete="email" required></div>
+      <div class="field">
+        <span class="label" id="adults-l" style="font-weight:600">Grown-ups coming</span>
+        <div class="stepper" role="group" aria-labelledby="adults-l">
+          <button type="button" data-step="-1" aria-label="One fewer grown-up">−</button><output id="f-adults" aria-live="polite">1</output><button type="button" data-step="1" aria-label="One more grown-up">+</button>
+        </div>
+      </div>
+      <fieldset>
+        <legend>Kids coming <span class="hint">first name and age</span></legend>
+        <div id="kids"></div>
+        <button type="button" class="btn line small" id="add-kid" style="justify-self:start">Add a kid</button>
+      </fieldset>
+      <div class="field"><label for="f-allergies">Food allergies or diet needs <span class="hint">only the hosts see this</span></label><textarea id="f-allergies" maxlength="300"></textarea></div>
+      <fieldset>
+        <legend>What will your family bring?</legend>
+        <div id="food-choices"></div>
+        <div class="extra" id="extra" hidden>
+          <div class="field"><label for="f-dish">What are you bringing?</label><input id="f-dish" type="text" maxlength="80"></div>
+          <div class="two">
+            <div class="field"><label for="f-servings">Serves</label><input id="f-servings" type="number" min="1" max="200" inputmode="numeric"></div>
+            <div class="field"><label for="f-allergens">Allergens in it <span class="hint">e.g. nuts</span></label><input id="f-allergens" type="text" maxlength="80"></div>
+          </div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Want to lead an activity? <span class="hint">We have the supplies</span></legend>
+        <div id="job-choices"></div>
+      </fieldset>
+      <p class="msg" id="form-msg" role="alert"></p>
+      <button class="btn big" type="submit" id="submit">Get our golden ticket</button>
+      <div class="form-foot">
+        <button type="button" class="link" id="form-cancel">Never mind</button>
+        <button type="button" class="link" id="not-coming" hidden>We can't make it anymore</button>
+      </div>
+    </form>
+  </section>
+  <div class="coupler light" id="rsvp-coupler" aria-hidden="true" hidden><i></i><i></i></div>
+
+  <section class="car" id="table" aria-labelledby="table-h">
+    <h2 id="table-h">Our Christmas Table</h2>
+    <div class="progress"><div><b id="food-count">0 of 10</b> <span class="muted">dishes covered</span></div><div class="bar"><i id="food-bar"></i></div></div>
+    <div class="list" id="food-list"></div>
+    <div class="also" id="also" hidden><h3>Also coming</h3><div id="also-list"></div></div>
+  </section>
+  <div class="coupler" aria-hidden="true"><i></i><i></i></div>
+
+  <section class="car" id="helpers" aria-labelledby="helpers-h">
+    <h2 id="helpers-h">Santa's Helpers</h2>
+    <p class="muted">We have the supplies. You just run the table.</p>
+    <div class="list" id="job-list"></div>
+  </section>
+  <div class="coupler" aria-hidden="true"><i></i><i></i></div>
+
+  <section class="car" id="journey" aria-labelledby="journey-h">
+    <h2 id="journey-h">Our Journey to the North Pole</h2>
+    <div>
+      <div class="stop"><b>4:00</b><span>Welcome and ornament decorating</span></div>
+      <div class="stop"><b>4:15</b><span>Ceramic house painting</span></div>
+      <div class="stop"><b>4:45</b><span>Gingerbread house decorating</span></div>
+      <div class="stop"><b>5:15</b><span>Community Christmas dinner</span></div>
+      <div class="stop"><b>5:45</b><span>Reindeer games</span></div>
+      <div class="stop"><b>6:10</b><span>Golden tickets and hot chocolate</span></div>
+      <div class="stop"><b>6:20</b><span><i>The Polar Express</i></span></div>
+      <div class="stop"><b>8:00</b><span>Goodie bags and goodbyes</span></div>
+    </div>
+  </section>
+
+  <section class="car" id="host" aria-labelledby="host-h" hidden style="margin-top:22px">
+    <h2 id="host-h">Hosts</h2>
+    <form id="host-signin" hidden>
+      <div class="field"><label for="f-host-email">Your email</label><input id="f-host-email" type="email" autocomplete="email" required></div>
+      <button class="btn" type="submit">Email me a sign-in link</button>
+      <p class="msg" id="host-msg" role="status"></p>
+    </form>
+    <div id="host-body" hidden style="display:grid;gap:16px">
+      <div class="tiles" id="tiles"></div>
+      <div class="field">
+        <label for="f-address">Full address <span class="hint">shown after RSVP and in the email</span></label>
+        <input id="f-address" type="text" maxlength="200">
+        <button class="btn small" type="button" id="save-address" style="justify-self:start">Save address</button>
+      </div>
+      <div class="field">
+        <label for="invite-link">Invite link <span class="hint">text this to families</span></label>
+        <div class="copy"><input id="invite-link" type="text" readonly><button class="btn small" type="button" id="copy-invite">Copy</button></div>
+      </div>
+      <div class="scroll"><table><thead><tr><th>Family</th><th>Parent</th><th>Email</th><th>Grown-ups</th><th>Kids</th><th>Allergies</th><th>Bringing</th><th>Leading</th><th>Email sent</th></tr></thead><tbody id="host-rows"></tbody></table></div>
+      <button class="btn small" type="button" id="csv" style="justify-self:start">Download CSV</button>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module">
+// ---------- what's on offer ----------
+const FOOD = [
+  ["pizza", "Pizza", "Main dish"], ["nuggets", "Chicken nuggets", "Main dish"], ["mac", "Mac and cheese", "Side dish"],
+  ["fruit", "Fruit platter", "Side dish"], ["appetizer", "Family choice", "Appetizer"], ["dessert", "Family choice", "Dessert"],
+  ["drinks", "Juice and water", "Drinks"], ["popcorn", "Popcorn", "Movie treats"], ["cocoa", "Hot chocolate and toppings", "Movie treats"],
+  ["supplies", "Plates, cups and napkins", "Supplies"]
+].map(([id, name, kind]) => ({ id, name, kind }));
+const JOBS = [["ceramic", "Ceramic house painting"], ["ornaments", "Ornament decorating"], ["gingerbread", "Gingerbread houses"], ["games", "Christmas games"]]
+  .map(([id, name]) => ({ id, name }));
+const FIXED_JOBS = [["Goodie bags", "Neighbor"], ["Movie setup", "Hosts"], ["Food and drinks", "Everyone"]];
+const EMAIL_URL = "";   // the Apps Script web app that sends the confirmation from Gmail (cozy-christmas-work/email.gs)
+const SITE = "https://clyon.dev/cozy-christmas/";
+
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const rid = (n) => { const a = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789", b = crypto.getRandomValues(new Uint8Array(n)); return [...b].map((x) => a[x % a.length]).join(""); };
+const store = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
+let toastT;
+function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show"), 3400); }
+
+// ---------- state ----------
+const S = { families: new Map(), claims: new Map(), me: null, priv: null, info: null, invite: null, host: false, ready: false, editing: false, justBooked: false,
+  privates: new Map(), infos: new Map() };
+const mineFid = () => S.me && S.me.fid;
+const claimOf = (slot) => S.claims.get(slot);
+const myClaim = (prefix) => { for (const [slot, fid] of S.claims) if (fid === mineFid() && slot.startsWith(prefix)) return slot.slice(prefix.length); return null; };
+const famName = (fid) => (S.families.get(fid) || {}).name || "A family";
+
+// ---------- backends ----------
+const FB_CONFIG = { apiKey: "AIzaSyDOTpQvHNRH-6CPmRBasE2wgd46FlQsAC4", authDomain: "friendsgiving-clyon.firebaseapp.com", projectId: "friendsgiving-clyon", storageBucket: "friendsgiving-clyon.firebasestorage.app", messagingSenderId: "102434762511", appId: "1:102434762511:web:40383248c52934d0d7d87a" };
+const FB_SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
+
+async function firebaseBackend() {
+  const [{ initializeApp }, A, F] = await Promise.all(["firebase-app.js", "firebase-auth.js", "firebase-firestore.js"].map((f) => import(FB_SDK + f)));
+  const app = initializeApp(FB_CONFIG), auth = A.getAuth(app), fs = F.getFirestore(app);
+  if (A.isSignInWithEmailLink(auth, location.href)) {
+    let email = store.get("xmas-host-email") || window.prompt("Type the email you asked for the link with") || "";
+    if (email) { try { await A.signInWithEmailLink(auth, email, location.href); } catch (e) { toast("That sign-in link didn't work. Ask for a new one."); } }
+    history.replaceState(null, "", location.pathname + location.search + "#host");
+  }
+  let u = await new Promise((r) => { const off = A.onAuthStateChanged(auth, (x) => { off(); r(x); }); });
+  if (!u) u = (await A.signInAnonymously(auth)).user;
+  const d = (...p) => F.doc(fs, ...p);
+  let host = false;
+  if (u.email) { try { await F.getDocs(F.query(F.collection(fs, "xmasInfo"), F.limit(1))); host = true; } catch (e) {} }
+  const snapMap = (sn) => new Map(sn.docs.map((x) => [x.id, x.data()]));
+  return {
+    uid: u.uid, host,
+    onFamilies: (cb, err) => F.onSnapshot(F.collection(fs, "xmasFamilies"), (sn) => cb(snapMap(sn)), err),
+    onClaims: (cb, err) => F.onSnapshot(F.collection(fs, "xmasClaims"), (sn) => cb(new Map(sn.docs.map((x) => [x.id, x.data().fid]))), err),
+    getOwner: async () => { const s = await F.getDoc(d("xmasOwners", u.uid)); return s.exists() ? s.data() : null; },
+    getPrivate: async (key) => { const s = await F.getDoc(d("xmasPrivate", key)); return s.exists() ? s.data() : null; },
+    getInfo: async (invite) => { const s = await F.getDoc(d("xmasInfo", invite)); return s.exists() ? s.data() : null; },
+    // one batch: the family's answers, its private part and its claims all land together or not at all
+    save: async ({ fid, key, isNew, pub, priv, add = [], del = [], drop = false }) => {
+      const b = F.writeBatch(fs);
+      if (isNew) {
+        b.set(d("xmasPrivate", key), { ...priv, fid, emailed: false, createdAt: F.serverTimestamp(), updatedAt: F.serverTimestamp() });
+        b.set(d("xmasOwners", u.uid), { fid, key });
+      } else if (priv) b.update(d("xmasPrivate", key), { ...priv, updatedAt: F.serverTimestamp() });
+      for (const s of del) b.delete(d("xmasClaims", s));
+      for (const s of add) b.set(d("xmasClaims", s), { fid });
+      if (drop) b.delete(d("xmasFamilies", fid)); else if (pub) b.set(d("xmasFamilies", fid), { ...pub, updatedAt: F.serverTimestamp() });
+      await b.commit();
+    },
+    adopt: (fid, key) => F.setDoc(d("xmasOwners", u.uid), { fid, key }),
+    // host only
+    onPrivates: (cb) => F.onSnapshot(F.collection(fs, "xmasPrivate"), (sn) => cb(snapMap(sn))),
+    onInfos: (cb) => F.onSnapshot(F.collection(fs, "xmasInfo"), (sn) => cb(snapMap(sn))),
+    setInfo: (invite, data) => F.setDoc(d("xmasInfo", invite), data, { merge: true }),
+    sendLink: (email) => A.sendSignInLinkToEmail(auth, email, { url: location.origin + location.pathname + "#host", handleCodeInApp: true })
+  };
+}
+
+// ?fake: everything in memory, for trying the page without touching the real lists
+function fakeBackend() {
+  const fams = new Map([["f1", { name: "The Parkers", adults: 2, kids: 2 }], ["f2", { name: "The Nguyens", adults: 2, kids: 1 }], ["f3", { name: "The Okafors", adults: 1, kids: 3, extra: { dish: "Deviled eggs", servings: 20, allergens: "eggs" } }]]);
+  const claims = new Map([["food-pizza", "f1"], ["food-mac", "f2"], ["food-dessert", "f3"], ["job-games", "f2"]]);
+  const privs = new Map([["k1", { fid: "f1", parent: "Dana Parker", email: "dana@example.com", kidList: [{ name: "Ava", age: 4 }, { name: "Leo", age: 7 }], allergies: "", emailed: true }],
+    ["k2", { fid: "f2", parent: "Minh Nguyen", email: "minh@example.com", kidList: [{ name: "Kim", age: 8 }], allergies: "Peanuts", emailed: true }],
+    ["k3", { fid: "f3", parent: "Ada Okafor", email: "ada@example.com", kidList: [{ name: "Tobi", age: 3 }, { name: "Ife", age: 6 }, { name: "Chi", age: 9 }], allergies: "", emailed: true }]]);
+  const infos = new Map([["DEMO", { address: "[YOUR ADDRESS], Union, NJ" }]]);
+  const subs = { f: [], c: [], p: [], i: [] };
+  const emit = () => { subs.f.forEach((cb) => cb(new Map(fams))); subs.c.forEach((cb) => cb(new Map(claims))); subs.p.forEach((cb) => cb(new Map(privs))); subs.i.forEach((cb) => cb(new Map(infos))); };
+  let owner = JSON.parse(store.get("xmas-fake-owner") || "null");
+  return {
+    uid: "fake", host: true,
+    onFamilies: (cb) => { subs.f.push(cb); cb(new Map(fams)); }, onClaims: (cb) => { subs.c.push(cb); cb(new Map(claims)); },
+    getOwner: async () => owner, getPrivate: async (k) => privs.get(k) || null, getInfo: async (i) => infos.get(i) || null,
+    save: async ({ fid, key, isNew, pub, priv, add = [], del = [], drop }) => {
+      await new Promise((r) => setTimeout(r, 300));
+      for (const s of add) if (claims.has(s) && claims.get(s) !== fid && !del.includes(s)) throw new Error("taken");
+      if (isNew) { privs.set(key, { ...priv, fid, emailed: false }); owner = { fid, key }; }
+      else if (priv) privs.set(key, { ...privs.get(key), ...priv });
+      del.forEach((s) => claims.delete(s)); add.forEach((s) => claims.set(s, fid));
+      if (drop) fams.delete(fid); else if (pub) fams.set(fid, pub);
+      emit();
+    },
+    adopt: async (fid, key) => { owner = { fid, key }; },
+    onPrivates: (cb) => { subs.p.push(cb); cb(new Map(privs)); }, onInfos: (cb) => { subs.i.push(cb); cb(new Map(infos)); },
+    setInfo: async (i, data) => { infos.set(i, { ...(infos.get(i) || {}), ...data }); emit(); }, sendLink: async () => {}
+  };
+}
+
+// ---------- drawing ----------
+function renderCta() {
+  const el = $("#cta");
+  if (!S.ready) { el.innerHTML = `<p class="by">Loading…</p>`; return; }
+  if (S.me && S.families.has(S.me.fid)) {
+    const fam = S.families.get(S.me.fid), addr = S.info && S.info.address;
+    el.innerHTML = `<div class="ticket${S.justBooked ? " punch" : ""}">
+      <div class="admit">Admit ${esc(fam.name)}</div>
+      <h3>All aboard! Your golden ticket has been reserved.</h3>
+      <div>Wednesday, Dec 23 · 4 p.m. · pajamas on</div>
+      ${addr ? `<div class="addr">${esc(addr)}</div>` : `<div class="by">Address coming to your email.</div>`}
+      ${S.priv && S.priv.email ? `<div class="by">Confirmation sent to ${esc(S.priv.email)}</div>` : ""}
+      <div class="row"><button class="btn line small" data-act="edit">Change our RSVP</button><a class="btn line small" style="display:inline-flex;align-items:center;text-decoration:none" href="${calUrl(addr)}" target="_blank" rel="noopener">Add to calendar</a></div>
+    </div>`;
+    S.justBooked = false;
+  } else if (S.invite) {
+    el.innerHTML = S.editing ? "" : `<button class="btn big" data-act="rsvp">Get our golden ticket</button>`;
+  } else {
+    el.innerHTML = `<p style="font-weight:600">To RSVP, open the invite link the hosts sent you.</p>`;
+  }
+}
+function calUrl(addr) {
+  const p = new URLSearchParams({ action: "TEMPLATE", text: "A Cozy Christmas: Family Craft & Movie Night", dates: "20261223T160000/20261223T200000", ctz: "America/New_York",
+    details: "Christmas pajamas for everyone! " + SITE, location: addr || "Union, NJ" });
+  return "https://calendar.google.com/calendar/render?" + p;
+}
+function renderFood() {
+  const mine = myClaim("food-"), canAct = !!S.invite || !!S.me;
+  let filled = 0;
+  $("#food-list").innerHTML = FOOD.map((f) => {
+    const by = claimOf("food-" + f.id), yours = by && by === mineFid();
+    if (by) filled++;
+    const right = yours ? `<button class="btn mine small pop" data-act="unfood" data-id="${f.id}" aria-label="You're bringing ${esc(f.name)}. Tap to let it go.">Yours ✓</button>`
+      : by ? `<span class="who">${esc(famName(by))}</span>`
+      : `<button class="btn small" data-act="food" data-id="${f.id}"${canAct ? "" : " disabled"}>I'll bring it</button>`;
+    return `<div class="item"><div class="what"><div class="name">${esc(f.name)}</div><div class="kind">${esc(f.kind)}</div></div>${right}</div>`;
+  }).join("");
+  $("#food-count").textContent = `${filled} of ${FOOD.length}`;
+  $("#food-bar").style.width = (filled / FOOD.length * 100) + "%";
+  const extras = [...S.families.entries()].filter(([, v]) => v.extra && v.extra.dish);
+  $("#also").hidden = !extras.length;
+  $("#also-list").innerHTML = extras.map(([fid, v]) => `<div class="item" style="min-height:0;border:0;padding:4px 0"><div class="what"><div class="name">${esc(v.extra.dish)}</div><div class="kind">${v.extra.servings ? `Serves ${esc(v.extra.servings)}` : ""}${v.extra.allergens ? ` · has ${esc(v.extra.allergens)}` : ""}</div></div><span class="who">${fid === mineFid() ? "You" : esc(v.name)}</span></div>`).join("");
+}
+function renderJobs() {
+  const canAct = !!S.invite || !!S.me;
+  const setup = [...S.families.entries()].filter(([, v]) => v.setup).map(([fid, v]) => fid === mineFid() ? "You" : v.name);
+  $("#job-list").innerHTML = JOBS.map((j) => {
+    const by = claimOf("job-" + j.id), yours = by && by === mineFid();
+    const right = yours ? `<button class="btn mine small pop" data-act="unjob" data-id="${j.id}" aria-label="You're leading ${esc(j.name)}. Tap to let it go.">Yours ✓</button>`
+      : by ? `<span class="who">${esc(famName(by))}</span>`
+      : `<button class="btn line small" data-act="job" data-id="${j.id}"${canAct ? "" : " disabled"}>I'll lead it</button>`;
+    return `<div class="item"><div class="what name">${esc(j.name)}</div>${right}</div>`;
+  }).join("") + `<div class="item"><div class="what name">Setup or cleanup</div><span class="who">${setup.length ? esc(setup.join(", ")) : "Pick it when you RSVP"}</span></div>`
+    + FIXED_JOBS.map(([n, w]) => `<div class="item"><div class="what name">${n}</div><span class="who">${w}</span></div>`).join("");
+}
+function render() { renderCta(); renderFood(); renderJobs(); if (S.host) renderHost(); }
+
+// ---------- the RSVP form ----------
+let adults = 1, pickFood = null, pickJob = null;
+function kidRow(k = {}) {
+  const row = document.createElement("div");
+  row.className = "kid";
+  const n = $("#kids").children.length + 1;
+  row.innerHTML = `<input type="text" maxlength="40" placeholder="First name" aria-label="Kid ${n} first name" value="${esc(k.name || "")}">
+    <input type="number" min="0" max="17" inputmode="numeric" placeholder="Age" aria-label="Kid ${n} age" value="${k.age ?? ""}">
+    <button type="button" class="x" aria-label="Remove kid ${n}">×</button>`;
+  row.querySelector(".x").onclick = () => row.remove();
+  $("#kids").append(row);
+  return row;
+}
+function choices() {
+  const mineF = myClaim("food-"), mineJ = myClaim("job-");
+  $("#food-choices").innerHTML = FOOD.map((f) => {
+    const by = claimOf("food-" + f.id), taken = by && by !== mineFid();
+    return `<label class="choice"><input type="radio" name="food" value="${f.id}"${taken ? " disabled" : ""}${pickFood === f.id ? " checked" : ""}> ${esc(f.name)} <span class="hint">${esc(f.kind)}</span>${taken ? ` <span class="who">· ${esc(famName(by))}</span>` : ""}</label>`;
+  }).join("") + `<label class="choice"><input type="radio" name="food" value="extra"${pickFood === "extra" ? " checked" : ""}> Something else</label>`;
+  $("#job-choices").innerHTML = JOBS.map((j) => {
+    const by = claimOf("job-" + j.id), taken = by && by !== mineFid();
+    return `<label class="choice"><input type="radio" name="job" value="${j.id}"${taken ? " disabled" : ""}${pickJob === j.id ? " checked" : ""}> ${esc(j.name)}${taken ? ` <span class="who">· ${esc(famName(by))}</span>` : ""}</label>`;
+  }).join("") + `<label class="choice"><input type="radio" name="job" value="setup"${pickJob === "setup" ? " checked" : ""}> Setup or cleanup</label>`
+    + `<label class="choice"><input type="radio" name="job" value=""${!pickJob ? " checked" : ""}> Not this time</label>`;
+  $("#extra").hidden = pickFood !== "extra";
+}
+function openForm(preFood, preJob) {
+  const fam = S.me && S.families.get(S.me.fid), p = S.priv || {};
+  S.editing = true;
+  $("#f-family").value = fam ? fam.name : ""; $("#f-parent").value = p.parent || ""; $("#f-email").value = p.email || "";
+  adults = fam ? fam.adults : 1; $("#f-adults").value = adults; $("#f-adults").textContent = adults;
+  $("#kids").innerHTML = ""; (p.kidList || []).forEach(kidRow); if (!fam) kidRow();
+  $("#f-allergies").value = p.allergies || "";
+  const ex = (fam && fam.extra) || {};
+  $("#f-dish").value = ex.dish || ""; $("#f-servings").value = ex.servings || ""; $("#f-allergens").value = ex.allergens || "";
+  pickFood = preFood || myClaim("food-") || (ex.dish ? "extra" : null);
+  pickJob = preJob || myClaim("job-") || (fam && fam.setup ? "setup" : null);
+  choices();
+  $("#form-msg").textContent = "";
+  $("#submit").textContent = fam ? "Save changes" : "Get our golden ticket";
+  $("#not-coming").hidden = !fam;
+  $("#rsvp").hidden = false; $("#rsvp-coupler").hidden = false;
+  renderCta();
+  $("#rsvp").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  setTimeout(() => (fam ? $("#f-family") : $("#f-family")).focus({ preventScroll: true }), 450);
+}
+function closeForm() { S.editing = false; $("#rsvp").hidden = true; $("#rsvp-coupler").hidden = true; renderCta(); }
+
+function readForm() {
+  const kids = [...$("#kids").children].map((r) => { const [n, a] = r.querySelectorAll("input"); return { name: n.value.trim().slice(0, 40), age: a.value === "" ? null : Math.max(0, Math.min(17, parseInt(a.value, 10))) }; })
+    .filter((k) => k.name || k.age !== null);
+  const food = (document.querySelector('input[name=food]:checked') || {}).value || null;
+  const job = (document.querySelector('input[name=job]:checked') || {}).value || null;
+  return { name: $("#f-family").value.trim(), parent: $("#f-parent").value.trim(), email: $("#f-email").value.trim(), adults, kids,
+    allergies: $("#f-allergies").value.trim(), food, job,
+    extra: food === "extra" ? { dish: $("#f-dish").value.trim().slice(0, 80), servings: parseInt($("#f-servings").value, 10) || null, allergens: $("#f-allergens").value.trim().slice(0, 80) } : null };
+}
+
+async function submitForm(e) {
+  e.preventDefault();
+  const v = readForm(), msg = $("#form-msg");
+  const bad = !v.name ? ["#f-family", "Add your family name."] : !v.parent ? ["#f-parent", "Add your name."]
+    : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email) ? ["#f-email", "Check your email address."]
+    : v.kids.some((k) => !k.name) ? [null, "Add a first name for each kid, or remove the empty row."]
+    : !v.food ? [null, "Pick something your family will bring."]
+    : v.food === "extra" && !v.extra.dish ? ["#f-dish", "Tell us what you're bringing."] : null;
+  if (bad) { msg.textContent = bad[1]; if (bad[0]) $(bad[0]).focus(); return; }
+  const isNew = !(S.me && S.families.has(S.me.fid));
+  const fid = isNew ? (S.me && S.me.fid) || rid(20) : S.me.fid, key = isNew ? (S.me && S.me.key) || rid(32) : S.me.key;
+  const oldF = isNew ? null : myClaim("food-"), oldJ = isNew ? null : myClaim("job-");
+  const newF = v.food !== "extra" ? v.food : null, newJ = v.job && v.job !== "setup" ? v.job : null;
+  const add = [], del = [];
+  if (oldF !== newF) { if (oldF) del.push("food-" + oldF); if (newF) add.push("food-" + newF); }
+  if (oldJ !== newJ) { if (oldJ) del.push("job-" + oldJ); if (newJ) add.push("job-" + newJ); }
+  const pub = { name: v.name.slice(0, 60), adults: v.adults, kids: v.kids.length, extra: v.extra, setup: v.job === "setup" };
+  const priv = { parent: v.parent.slice(0, 60), email: v.email.slice(0, 120), kidList: v.kids, allergies: v.allergies.slice(0, 300), ...(S.priv ? {} : { invite: S.invite }) };
+  $("#submit").disabled = true; msg.textContent = "";
+  try {
+    await B.save({ fid, key, isNew: !S.priv, pub, priv: S.priv ? { ...priv, cancelled: false } : priv, add, del });
+    S.me = { fid, key }; S.priv = { ...(S.priv || {}), ...priv };
+    store.set("xmas-me", JSON.stringify(S.me));
+    if (isNew) { S.justBooked = true; sendConfirmation(key); }
+    closeForm(); render();
+    $("#cta").scrollIntoView({ behavior: "smooth", block: "center" });
+    toast(isNew ? "You're on the train! Check your email." : "Saved.");
+  } catch (err) {
+    console.warn(err);
+    msg.textContent = /taken|permission|PERMISSION/i.test(String(err && (err.code || err.message))) && add.length
+      ? "Someone just took one of your picks. Pick another and try again." : "That didn't save. Check your connection and try again.";
+    choices();
+  } finally { $("#submit").disabled = false; }
+}
+function sendConfirmation(key) {
+  if (!EMAIL_URL) return;
+  fetch(EMAIL_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: key }).catch(() => {});
+}
+
+async function claim(kind, id, on) {
+  if (!S.me || !S.families.has(S.me.fid)) { if (!S.invite) { toast("Open your invite link to sign up."); return; } openForm(kind === "food" ? id : null, kind === "job" ? id : null); return; }
+  const prefix = kind + "-", old = myClaim(prefix), add = [], del = [];
+  if (on) { if (old) del.push(prefix + old); add.push(prefix + id); } else del.push(prefix + id);
+  const fam = S.families.get(S.me.fid);
+  const pub = on && kind === "food" && fam.extra ? { ...fam, extra: null } : on && kind === "job" && fam.setup ? { ...fam, setup: false } : null;
+  try {
+    await B.save({ fid: S.me.fid, key: S.me.key, isNew: false, pub, add, del });
+    const item = (kind === "food" ? FOOD : JOBS).find((x) => x.id === id);
+    toast(on ? (kind === "food" ? `You're bringing ${item.name}.` : `You're leading ${item.name}.`) : `Let go of ${item.name}.`);
+  } catch (e) { console.warn(e); toast(on ? "Someone just took that one." : "That didn't save. Try again."); }
+}
+
+async function notComing() {
+  if (!confirm("Take your family off the list? Your food and activity picks will open up for others.")) return;
+  const del = [...S.claims].filter(([, fid]) => fid === mineFid()).map(([s]) => s);
+  try { await B.save({ fid: S.me.fid, key: S.me.key, isNew: false, priv: { cancelled: true }, del, drop: true }); closeForm(); render(); toast("We'll miss you. You can RSVP again any time."); }
+  catch (e) { toast("That didn't save. Try again."); }
+}
+
+// ---------- host ----------
+let hostWired = false;
+function renderHost() {
+  $("#host").hidden = location.hash !== "#host";
+  if ($("#host").hidden) return;
+  $("#host-signin").hidden = S.host; $("#host-body").hidden = !S.host;
+  if (!S.host) return;
+  if (!hostWired) { hostWired = true; B.onPrivates((m) => { S.privates = m; renderHost(); }); B.onInfos((m) => { S.infos = m; renderHost(); }); }
+  const rows = [...S.families.entries()].map(([fid, f]) => {
+    const p = [...S.privates.values()].find((x) => x.fid === fid) || {};
+    const food = FOOD.find((x) => claimOf("food-" + x.id) === fid), job = JOBS.find((x) => claimOf("job-" + x.id) === fid);
+    return { fid, family: f.name, parent: p.parent || "", email: p.email || "", adults: f.adults || 0, kidList: p.kidList || [], allergies: p.allergies || "",
+      bringing: food ? food.name + (food.name === "Family choice" ? ` (${food.kind})` : "") : f.extra ? `${f.extra.dish}${f.extra.servings ? `, serves ${f.extra.servings}` : ""}${f.extra.allergens ? `, has ${f.extra.allergens}` : ""}` : "",
+      leading: job ? job.name : f.setup ? "Setup or cleanup" : "", emailed: !!p.emailed };
+  });
+  const kids = rows.flatMap((r) => r.kidList), adultsN = rows.reduce((a, r) => a + r.adults, 0);
+  const band = (lo, hi) => kids.filter((k) => k.age !== null && k.age >= lo && k.age <= hi).length;
+  const foodN = FOOD.filter((f) => claimOf("food-" + f.id)).length, jobN = JOBS.filter((j) => claimOf("job-" + j.id)).length;
+  const tiles = [[rows.length, "Families"], [adultsN + kids.length, "People"], [adultsN, "Grown-ups"], [kids.length, "Kids"], [band(0, 4), "Kids under 5"], [band(5, 6), "Kids 5–6"],
+    [band(7, 8), "Kids 7–8"], [band(9, 17), "Kids 9+"], [`${foodN}/${FOOD.length}`, "Food covered"], [`${jobN}/${JOBS.length}`, "Activities led"]];
+  $("#tiles").innerHTML = tiles.map(([n, l]) => `<div class="tile"><b>${n}</b><span>${l}</span></div>`).join("");
+  $("#host-rows").innerHTML = rows.map((r) => `<tr><td>${esc(r.family)}</td><td>${esc(r.parent)}</td><td>${esc(r.email)}</td><td>${r.adults}</td><td>${esc(r.kidList.map((k) => `${k.name}${k.age !== null ? ` (${k.age})` : ""}`).join(", "))}</td><td>${esc(r.allergies)}</td><td>${esc(r.bringing)}</td><td>${esc(r.leading)}</td><td>${r.emailed ? "Yes" : "Not yet"}</td></tr>`).join("")
+    || `<tr><td colspan="9">No RSVPs yet.</td></tr>`;
+  S.hostRows = rows;
+  const [inv, info] = [...S.infos.entries()][0] || [];
+  if (inv) {
+    $("#invite-link").value = SITE + "#i=" + inv;
+    if (document.activeElement !== $("#f-address")) $("#f-address").value = info.address || "";
+  } else $("#invite-link").value = "Save the address to make the invite link";
+}
+function csv() {
+  const head = ["Family", "Parent", "Email", "Grown-ups", "Kids", "Kid names and ages", "Allergies", "Bringing", "Leading", "Email sent"];
+  const q = (x) => `"${String(x ?? "").replace(/"/g, '""')}"`;
+  const lines = [head.map(q).join(",")].concat((S.hostRows || []).map((r) => [r.family, r.parent, r.email, r.adults, r.kidList.length,
+    r.kidList.map((k) => `${k.name}${k.age !== null ? ` (${k.age})` : ""}`).join("; "), r.allergies, r.bringing, r.leading, r.emailed ? "Yes" : "No"].map(q).join(",")));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv" }));
+  a.download = "cozy-christmas-rsvps.csv"; a.click();
+}
+
+// ---------- wiring ----------
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const a = b.dataset.act, id = b.dataset.id;
+  if (a === "rsvp" || a === "edit") openForm();
+  else if (a === "food" || a === "unfood") claim("food", id, a === "food");
+  else if (a === "job" || a === "unjob") claim("job", id, a === "job");
+});
+$("#rsvp-form").addEventListener("submit", submitForm);
+$("#rsvp-form").addEventListener("change", (e) => { if (e.target.name === "food") { pickFood = e.target.value; $("#extra").hidden = pickFood !== "extra"; } if (e.target.name === "job") pickJob = e.target.value || null; });
+$$("[data-step]").forEach((b) => b.addEventListener("click", () => { adults = Math.max(1, Math.min(12, adults + +b.dataset.step)); $("#f-adults").textContent = adults; }));
+function $$(s) { return [...document.querySelectorAll(s)]; }
+$("#add-kid").onclick = () => kidRow().querySelector("input").focus();
+$("#form-cancel").onclick = closeForm;
+$("#not-coming").onclick = notComing;
+$("#csv").onclick = csv;
+$("#copy-invite").onclick = async () => { try { await navigator.clipboard.writeText($("#invite-link").value); toast("Invite link copied."); } catch (e) { $("#invite-link").select(); } };
+$("#save-address").onclick = async () => {
+  const address = $("#f-address").value.trim(); if (!address) return;
+  const inv = ([...S.infos.keys()][0]) || rid(12);
+  try { await B.setInfo(inv, { address }); toast("Address saved."); } catch (e) { toast("Couldn't save the address."); }
+};
+$("#host-signin").addEventListener("submit", async (e) => {
+  e.preventDefault(); const email = $("#f-host-email").value.trim(); if (!email) return;
+  try { await B.sendLink(email); store.set("xmas-host-email", email); $("#host-msg").textContent = "Check your email for the sign-in link. Open it on this device."; }
+  catch (err) { $("#host-msg").textContent = "Couldn't send the link. Check the email and try again."; }
+});
+addEventListener("hashchange", () => { if (/(^|[#&])(i|rsvp)=/.test(location.hash)) { location.reload(); return; } renderHost(); });
+
+// links: #i=<invite> (the invite text), #rsvp=<key> (the link in a family's email)
+let hashKey = null;
+function readHash() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get("i")) { S.invite = h.get("i"); store.set("xmas-invite", S.invite); history.replaceState(null, "", location.pathname + location.search); }
+  if (h.get("rsvp")) { hashKey = h.get("rsvp"); history.replaceState(null, "", location.pathname + location.search); }
+}
+
+let B;
+async function start() {
+  readHash();
+  S.invite = S.invite || store.get("xmas-invite");
+  renderCta(); renderFood(); renderJobs();
+  B = new URLSearchParams(location.search).has("fake") ? fakeBackend() : await firebaseBackend();
+  S.host = B.host;
+  if (B.uid === "fake" && !S.invite) S.invite = "DEMO";
+  // who is this device? the owner record, else the key from an email link
+  let me = await B.getOwner().catch(() => null);
+  if (hashKey && (!me || me.key !== hashKey)) {
+    const p = await B.getPrivate(hashKey).catch(() => null);
+    if (p && p.fid) { try { await B.adopt(p.fid, hashKey); me = { fid: p.fid, key: hashKey }; } catch (e) { console.warn(e); } }
+  }
+  if (!me) { const local = JSON.parse(store.get("xmas-me") || "null"); if (local) me = local; }
+  if (me) {
+    S.me = me; store.set("xmas-me", JSON.stringify(me));
+    S.priv = await B.getPrivate(me.key).catch(() => null);
+    if (S.priv && S.priv.invite && !S.invite) { S.invite = S.priv.invite; store.set("xmas-invite", S.invite); }
+  }
+  if (S.invite) S.info = await B.getInfo(S.invite).catch(() => null);
+  if (S.invite && !S.info && B.uid !== "fake") { S.invite = null; store.set("xmas-invite", null); }
+  let gotF = false, gotC = false;
+  const go = () => { if (gotF && gotC) { S.ready = true; render(); } };
+  B.onFamilies((m) => { S.families = m; gotF = true; go(); }, () => toast("Couldn't load the lists. Try reloading."));
+  B.onClaims((m) => { S.claims = m; gotC = true; go(); }, () => {});
+}
+start().catch((e) => { console.error(e); S.ready = true; render(); toast("Something went wrong loading the page. Try reloading."); });
+</script>
+</body>
+</html>
