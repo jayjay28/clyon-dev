@@ -434,6 +434,7 @@ let toastT;
 function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show"), 3400); }
 
 // ---------- state ----------
+const PARTY = "party";   // one link for everyone: anyone with clyon.dev/cozy-christmas can RSVP; the address doc is xmasInfo/party
 const S = { families: new Map(), claims: new Map(), me: null, priv: null, info: null, invite: null, host: false, ready: false, editing: false, justBooked: false,
   privates: new Map(), infos: new Map() };
 const mineFid = () => S.me && S.me.fid;
@@ -494,7 +495,7 @@ function fakeBackend() {
   const privs = new Map([["k1", { fid: "f1", parent: "Dana Parker", email: "dana@example.com", kidList: [{ name: "Ava", age: 4 }, { name: "Leo", age: 7 }], allergies: "", emailed: true }],
     ["k2", { fid: "f2", parent: "Minh Nguyen", email: "minh@example.com", kidList: [{ name: "Kim", age: 8 }], allergies: "Peanuts", emailed: true }],
     ["k3", { fid: "f3", parent: "Ada Okafor", email: "ada@example.com", kidList: [{ name: "Tobi", age: 3 }, { name: "Ife", age: 6 }, { name: "Chi", age: 9 }], allergies: "", emailed: true }]]);
-  const infos = new Map([["DEMO", { address: "[YOUR ADDRESS], Union, NJ" }]]);
+  const infos = new Map([["party", { address: "[YOUR ADDRESS], Union, NJ" }]]);
   const subs = { f: [], c: [], p: [], i: [] };
   const emit = () => { subs.f.forEach((cb) => cb(new Map(fams))); subs.c.forEach((cb) => cb(new Map(claims))); subs.p.forEach((cb) => cb(new Map(privs))); subs.i.forEach((cb) => cb(new Map(infos))); };
   let owner = JSON.parse(store.get("xmas-fake-owner") || "null");
@@ -532,10 +533,8 @@ function renderCta() {
       <div class="row"><button class="btn line small" data-act="edit">Change our RSVP</button><a class="btn line small" style="display:inline-flex;align-items:center;text-decoration:none" href="${calUrl(addr)}" target="_blank" rel="noopener">Add to calendar</a></div>
     </div>`;
     S.justBooked = false;
-  } else if (S.invite) {
-    el.innerHTML = S.editing ? "" : `<button class="btn big" data-act="rsvp">Get your golden ticket</button>`;
   } else {
-    el.innerHTML = `<p style="font-weight:600">To RSVP, open the invite link the hosts sent you.</p>`;
+    el.innerHTML = S.editing ? "" : `<button class="btn big" data-act="rsvp">Get your golden ticket</button>`;
   }
 }
 function calUrl(addr) {
@@ -655,6 +654,7 @@ async function submitForm(e) {
     await B.save({ fid, key, isNew: !S.priv, pub, priv: S.priv ? { ...priv, cancelled: false } : priv, add, del });
     S.me = { fid, key }; S.priv = { ...(S.priv || {}), ...priv };
     store.set("xmas-me", JSON.stringify(S.me));
+    if (!S.info) S.info = await B.getInfo(PARTY).catch(() => null);
     if (isNew) { S.justBooked = true; sendConfirmation(key); horn(); }
     closeForm(); render();
     $("#cta").scrollIntoView({ behavior: "smooth", block: "center" });
@@ -715,11 +715,9 @@ function renderHost() {
   $("#host-rows").innerHTML = rows.map((r) => `<tr><td>${esc(r.family)}</td><td>${esc(r.parent)}</td><td>${esc(r.email)}</td><td>${r.adults}</td><td>${esc(r.kidList.map((k) => `${k.name}${k.age !== null ? ` (${k.age})` : ""}`).join(", "))}</td><td>${esc(r.allergies)}</td><td>${esc(r.bringing)}</td><td>${esc(r.leading)}</td><td>${r.emailed ? "Yes" : "Not yet"}</td></tr>`).join("")
     || `<tr><td colspan="9">No RSVPs yet.</td></tr>`;
   S.hostRows = rows;
-  const [inv, info] = [...S.infos.entries()][0] || [];
-  if (inv) {
-    $("#invite-link").value = SITE + "#i=" + inv;
-    if (document.activeElement !== $("#f-address")) $("#f-address").value = info.address || "";
-  } else $("#invite-link").value = "Save the address to make the invite link";
+  const info = S.infos.get(PARTY);
+  $("#invite-link").value = SITE;
+  if (info && document.activeElement !== $("#f-address")) $("#f-address").value = info.address || "";
 }
 function csv() {
   const head = ["Family", "Parent", "Email", "Grown-ups", "Kids", "Kid names and ages", "Allergies", "Bringing", "Leading", "Email sent"];
@@ -764,7 +762,7 @@ $("#csv").onclick = csv;
 $("#copy-invite").onclick = async () => { try { await navigator.clipboard.writeText($("#invite-link").value); toast("Invite link copied."); } catch (e) { $("#invite-link").select(); } };
 $("#save-address").onclick = async () => {
   const address = $("#f-address").value.trim(); if (!address) return;
-  const inv = ([...S.infos.keys()][0]) || rid(12);
+  const inv = PARTY;
   try { await B.setInfo(inv, { address }); toast("Address saved."); } catch (e) { toast("Couldn't save the address."); }
 };
 $("#host-signin").addEventListener("submit", async (e) => {
@@ -774,22 +772,20 @@ $("#host-signin").addEventListener("submit", async (e) => {
 });
 addEventListener("hashchange", () => { if (/(^|[#&])(i|rsvp)=/.test(location.hash)) { location.reload(); return; } renderHost(); });
 
-// links: #i=<invite> (the invite text), #rsvp=<key> (the link in a family's email)
+// links: #rsvp=<key> (the link in a family's email)
 let hashKey = null;
 function readHash() {
   const h = new URLSearchParams(location.hash.slice(1));
-  if (h.get("i")) { S.invite = h.get("i"); store.set("xmas-invite", S.invite); history.replaceState(null, "", location.pathname + location.search); }
   if (h.get("rsvp")) { hashKey = h.get("rsvp"); history.replaceState(null, "", location.pathname + location.search); }
 }
 
 let B;
 async function start() {
   readHash();
-  S.invite = S.invite || store.get("xmas-invite");
+  S.invite = PARTY;
   renderCta(); renderFood(); renderJobs();
   B = new URLSearchParams(location.search).has("fake") ? fakeBackend() : await firebaseBackend();
   S.host = B.host;
-  if (B.uid === "fake" && !S.invite) S.invite = "DEMO";
   // who is this device? the owner record, else the key from an email link
   let me = await B.getOwner().catch(() => null);
   if (hashKey && (!me || me.key !== hashKey)) {
@@ -800,10 +796,8 @@ async function start() {
   if (me) {
     S.me = me; store.set("xmas-me", JSON.stringify(me));
     S.priv = await B.getPrivate(me.key).catch(() => null);
-    if (S.priv && S.priv.invite && !S.invite) { S.invite = S.priv.invite; store.set("xmas-invite", S.invite); }
+    S.info = await B.getInfo(PARTY).catch(() => null);   // the address: readable only once this device has RSVPed
   }
-  if (S.invite) S.info = await B.getInfo(S.invite).catch(() => null);
-  if (S.invite && !S.info && B.uid !== "fake") { S.invite = null; store.set("xmas-invite", null); }
   let gotF = false, gotC = false;
   const go = () => { if (gotF && gotC) { S.ready = true; render(); } };
   B.onFamilies((m) => { S.families = m; gotF = true; go(); }, (e) => { console.error("families", e); toast("Couldn't load the lists. Try reloading."); });
