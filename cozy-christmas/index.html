@@ -36,7 +36,7 @@ button { font: inherit; cursor: pointer; color: inherit; }
 .muted { color: var(--muted); }
 
 /* hero */
-.hero { position: relative; }
+.hero { position: relative; cursor: pointer; }
 .hero-art { display: block; width: 100%; height: auto; }
 .hero-title { position: absolute; left: 0; right: 0; top: 22%; text-align: center; padding: 0 20px; }
 .hero-title .kicker { font: 500 15px/1 var(--body); letter-spacing: .2em; text-transform: uppercase; color: var(--gold); }
@@ -645,7 +645,7 @@ async function submitForm(e) {
     await B.save({ fid, key, isNew: !S.priv, pub, priv: S.priv ? { ...priv, cancelled: false } : priv, add, del });
     S.me = { fid, key }; S.priv = { ...(S.priv || {}), ...priv };
     store.set("xmas-me", JSON.stringify(S.me));
-    if (isNew) { S.justBooked = true; sendConfirmation(key); }
+    if (isNew) { S.justBooked = true; sendConfirmation(key); horn(); }
     closeForm(); render();
     $("#cta").scrollIntoView({ behavior: "smooth", block: "center" });
     toast(isNew ? "You're on the train! Check your email." : "Saved.");
@@ -721,6 +721,39 @@ function csv() {
   a.download = "cozy-christmas-rsvps.csv"; a.click();
 }
 
+
+// ---------- train horn: a three-note steam whistle made in Web Audio (no sound file). Browsers only allow sound after a tap,
+// so it plays on load where the browser allows it, otherwise on the first tap anywhere; tapping the train blows it again ----------
+const Horn = { ac: null, played: false };
+function horn() {
+  try {
+    const ac = Horn.ac || (Horn.ac = new (window.AudioContext || window.webkitAudioContext)());
+    if (ac.state === "suspended") ac.resume();
+    Horn.played = true;
+    const t = ac.currentTime + 0.05, out = ac.createGain(), lp = ac.createBiquadFilter();
+    out.gain.value = 0.16; lp.type = "lowpass"; lp.frequency.value = 1600; lp.connect(out); out.connect(ac.destination);
+    const blast = (st, dur) => [277.18, 349.23, 415.3].forEach((f) => {
+      const o = ac.createOscillator(), g = ac.createGain(), wob = ac.createOscillator(), wg = ac.createGain();
+      o.type = "sawtooth"; o.frequency.setValueAtTime(f * 0.94, st); o.frequency.exponentialRampToValueAtTime(f, st + 0.12);
+      wob.frequency.value = 5.5; wg.gain.value = f * 0.004; wob.connect(wg); wg.connect(o.frequency);
+      g.gain.setValueAtTime(0.0001, st); g.gain.exponentialRampToValueAtTime(0.33, st + 0.07);
+      g.gain.setValueAtTime(0.33, st + dur - 0.2); g.gain.exponentialRampToValueAtTime(0.0001, st + dur);
+      o.connect(g); g.connect(lp); o.start(st); wob.start(st); o.stop(st + dur + 0.05); wob.stop(st + dur + 0.05);
+    });
+    blast(t, 0.75); blast(t + 0.95, 1.5);
+  } catch (e) {}
+}
+(function hornOnLoad() {
+  try {
+    const ac = Horn.ac = new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === "running") setTimeout(horn, 900);       // the browser allows sound right away
+  } catch (e) {}
+  const first = () => { if (!Horn.played) horn(); };
+  document.addEventListener("pointerdown", first, { once: true, capture: true });
+  document.addEventListener("keydown", first, { once: true, capture: true });
+  document.querySelector(".hero").addEventListener("click", () => { if (Horn.played) horn(); });
+})();
+
 // ---------- wiring ----------
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-act]"); if (!b) return;
@@ -782,8 +815,8 @@ async function start() {
   if (S.invite && !S.info && B.uid !== "fake") { S.invite = null; store.set("xmas-invite", null); }
   let gotF = false, gotC = false;
   const go = () => { if (gotF && gotC) { S.ready = true; render(); } };
-  B.onFamilies((m) => { S.families = m; gotF = true; go(); }, () => toast("Couldn't load the lists. Try reloading."));
-  B.onClaims((m) => { S.claims = m; gotC = true; go(); }, () => {});
+  B.onFamilies((m) => { S.families = m; gotF = true; go(); }, (e) => { console.error("families", e); toast("Couldn't load the lists. Try reloading."); });
+  B.onClaims((m) => { S.claims = m; gotC = true; go(); }, (e) => console.error("claims", e));
 }
 start().catch((e) => { console.error(e); S.ready = true; render(); toast("Something went wrong loading the page. Try reloading."); });
 </script>
