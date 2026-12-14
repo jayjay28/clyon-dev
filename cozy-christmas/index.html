@@ -730,17 +730,42 @@ function horn() {
     const ac = Horn.ac || (Horn.ac = new (window.AudioContext || window.webkitAudioContext)());
     if (ac.state === "suspended") ac.resume();
     Horn.played = true;
-    const t = ac.currentTime + 0.05, out = ac.createGain(), lp = ac.createBiquadFilter();
-    out.gain.value = 0.22; lp.type = "lowpass"; lp.frequency.value = 900; lp.Q.value = 0.8; lp.connect(out); out.connect(ac.destination);
-    const blast = (st, dur) => [69.3, 138.59, 174.61, 207.65].forEach((f) => {
-      const o = ac.createOscillator(), g = ac.createGain(), wob = ac.createOscillator(), wg = ac.createGain();
-      o.type = f < 100 ? "triangle" : "sawtooth"; o.frequency.setValueAtTime(f * 0.92, st); o.frequency.exponentialRampToValueAtTime(f, st + 0.12);
-      wob.frequency.value = 5.5; wg.gain.value = f * 0.004; wob.connect(wg); wg.connect(o.frequency);
-      g.gain.setValueAtTime(0.0001, st); g.gain.exponentialRampToValueAtTime(0.33, st + 0.07);
-      g.gain.setValueAtTime(0.33, st + dur - 0.2); g.gain.exponentialRampToValueAtTime(0.0001, st + dur);
-      o.connect(g); g.connect(lp); o.start(st); wob.start(st); o.stop(st + dur + 0.05); wob.stop(st + dur + 0.05);
-    });
-    blast(t, 0.75); blast(t + 0.95, 1.5);
+    if (!Horn.wave) {
+      // a soft tone: the first few harmonics only, fading fast (a sawtooth has all of them, which is what sounded buzzy)
+      const amps = [0, 1, 0.42, 0.2, 0.09, 0.04, 0.015];
+      Horn.wave = ac.createPeriodicWave(new Float32Array(amps.length), new Float32Array(amps));
+      // a short echo, as if outside on a cold night
+      const len = ac.sampleRate * 1.8, ir = ac.createBuffer(2, len, ac.sampleRate);
+      for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
+      Horn.verb = ac.createConvolver(); Horn.verb.buffer = ir;
+      const nb = ac.createBuffer(1, ac.sampleRate * 3, ac.sampleRate), nd = nb.getChannelData(0);
+      for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+      Horn.noise = nb;
+    }
+    const t = ac.currentTime + 0.05, out = ac.createGain(), lp = ac.createBiquadFilter(), wet = ac.createGain();
+    out.gain.value = 0.5; lp.type = "lowpass"; lp.frequency.value = 1100; lp.Q.value = 0.3; wet.gain.value = 0.28;
+    lp.connect(out); out.connect(ac.destination); out.connect(Horn.verb); Horn.verb.connect(wet); wet.connect(ac.destination);
+    const swell = (g, st, dur, peak) => {
+      g.gain.setValueAtTime(0.0001, st); g.gain.exponentialRampToValueAtTime(peak, st + 0.18);
+      g.gain.setValueAtTime(peak, st + dur - 0.35); g.gain.exponentialRampToValueAtTime(0.0001, st + dur);
+    };
+    const blast = (st, dur) => {
+      [155.56, 196.0, 233.08].forEach((f, i) => {
+        const o = ac.createOscillator(), g = ac.createGain(), wob = ac.createOscillator(), wg = ac.createGain();
+        o.setPeriodicWave(Horn.wave); o.detune.value = (i - 1) * 4;
+        o.frequency.setValueAtTime(f * 0.95, st); o.frequency.exponentialRampToValueAtTime(f, st + 0.25);
+        wob.frequency.value = 4.2 + i * 0.3; wg.gain.value = f * 0.0025; wob.connect(wg); wg.connect(o.frequency);
+        swell(g, st, dur, 0.22); o.connect(g); g.connect(lp);
+        o.start(st); wob.start(st); o.stop(st + dur + 0.05); wob.stop(st + dur + 0.05);
+      });
+      const sub = ac.createOscillator(), sg = ac.createGain();         // the low body you feel more than hear
+      sub.type = "sine"; sub.frequency.value = 77.78; swell(sg, st, dur, 0.25); sub.connect(sg); sg.connect(out);
+      sub.start(st); sub.stop(st + dur + 0.05);
+      const n = ac.createBufferSource(), bp = ac.createBiquadFilter(), ng = ac.createGain();   // the rush of steam
+      n.buffer = Horn.noise; bp.type = "bandpass"; bp.frequency.value = 700; bp.Q.value = 0.6;
+      swell(ng, st, dur, 0.05); n.connect(bp); bp.connect(ng); ng.connect(out); n.start(st); n.stop(st + dur + 0.05);
+    };
+    blast(t, 0.85); blast(t + 1.05, 1.7);
   } catch (e) {}
 }
 (function hornOnLoad() {
