@@ -61,6 +61,12 @@ button { font: inherit; cursor: pointer; color: inherit; }
 .coupler.light i { background: var(--fg); }
 
 /* details */
+.tiles3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 0 16px; padding: 0; list-style: none; }
+.tiles3 li { background: rgba(255, 251, 244, .55); border: 2.5px solid #1B1B2F; border-radius: 14px; padding: 12px 8px; text-align: center; }
+.tiles3 svg { width: 30px; height: 30px; display: block; margin: 0 auto 6px; }
+.tiles3 b { display: block; font-size: 17px; line-height: 1.15; }
+.tiles3 span { display: block; font-size: 13.5px; margin-top: 3px; opacity: .8; }
+.car.gold .dl { font-size: 14px; text-align: center; margin: 10px 0 0; opacity: .85; }
 .facts { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; }
 .facts dt { font-weight: 500; }
 .facts dd { margin: 0; font-weight: 600; }
@@ -164,8 +170,9 @@ th { background: var(--card); font-weight: 600; }
   .hero-title .sub { font-size: 26px; }
   .car { margin: 0; }
   .car.gold { grid-template-columns: 1.3fr 1fr; align-items: center; column-gap: 32px; margin-top: -40px; padding: 28px 32px; }
-  .car.gold > * { grid-column: 1; }
-  .car.gold > #cta { grid-column: 2; grid-row: 1 / span 3; }
+  .car.gold .tiles3 { margin: 0; gap: 14px; }
+  .tiles3 li { padding: 18px 10px; }
+  .tiles3 b { font-size: 20px; }
   #rsvp form { grid-template-columns: 1fr 1fr; column-gap: 28px; }
   #rsvp form > fieldset, #rsvp form > .msg, #rsvp form > .btn.big, #rsvp form > .form-foot, #rsvp form > .field:has(textarea) { grid-column: 1 / -1; }
   .kid { max-width: 560px; }
@@ -306,14 +313,15 @@ th { background: var(--card); font-weight: 600; }
   </header>
 
   <section class="car gold" aria-label="Event details">
-    <dl class="facts">
-      <dt>When</dt><dd>Wednesday, Dec 23 · 4–8 p.m.</dd>
-      <dt>Where</dt><dd>Union, New Jersey <span class="by" style="font-weight:400">(full address sent after you RSVP)</span></dd>
-      <dt>Wear</dt><dd>Christmas pajamas, grown-ups too</dd>
-    </dl>
-    <p>Join us for crafts, gingerbread houses, Christmas games and a cozy showing of <i>The Polar Express</i>. Every family brings one thing, so the night belongs to all of us.</p>
-    <p class="by">Please RSVP by Sunday, December 20.</p>
-    <div id="cta"></div>
+    <ul class="tiles3">
+      <li><svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="#1B1B2F" stroke-width="2.5" stroke-linejoin="round"><rect x="4" y="7" width="24" height="21" rx="3" fill="#FBF3E2"/><path d="M4 13h24M11 4v6M21 4v6"/><rect x="9" y="17" width="5" height="5" fill="#C9302C" stroke="none"/></svg><b>Wed, Dec 23</b><span>4–8 p.m.</span></li>
+      <li><svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="#1B1B2F" stroke-width="2.5" stroke-linejoin="round"><path d="M16 29s9-8.5 9-15a9 9 0 0 0-18 0c0 6.5 9 15 9 15z" fill="#C9302C"/><circle cx="16" cy="14" r="3.4" fill="#FBF3E2"/></svg><b>Union, NJ</b><span>Address after you RSVP</span></li>
+      <li><svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="#1B1B2F" stroke-width="2.5" stroke-linejoin="round"><path d="M11 5l-7 5 3 5 3-2v15h12V13l3 2 3-5-7-5c-1 2.5-3 3.5-5 3.5S12 7.5 11 5z" fill="#3F6B3E"/><path d="M14 16h.01M18 20h.01M14 24h.01" stroke="#FBF3E2" stroke-width="3" stroke-linecap="round"/></svg><b>Pajamas</b><span>Grown-ups too</span></li>
+    </ul>
+    <div class="go">
+      <div id="cta"></div>
+      <p class="dl">RSVP by Sunday, Dec 20</p>
+    </div>
   </section>
   <div class="coupler" aria-hidden="true"><i></i><i></i></div>
 
