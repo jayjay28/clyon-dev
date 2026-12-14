@@ -170,8 +170,8 @@ th { background: var(--card); font-weight: 600; }
   .yard > #table { grid-row: 1 / span 3; }
   .yard > .coupler { display: none; }
   .yard > #helpers, .yard > #journey { position: relative; }
-  .yard > #journey { margin-top: 22px; }
-  .yard > #helpers::before, .yard > #journey::before { content: ""; position: absolute; left: -39px; top: 60px; width: 36px; height: 10px; background: #0B1124; box-shadow: 0 60px 0 #0B1124; }
+  .yard > #journey, .yard > #cocktails { margin-top: 22px; }
+  .yard > #helpers::before, .yard > #journey::before, .yard > #cocktails::before { content: ""; position: absolute; left: -39px; top: 60px; width: 36px; height: 10px; background: #0B1124; box-shadow: 0 60px 0 #0B1124; }
   .wide .arrive { animation-name: arrive-wide; }
 }
 @keyframes arrive-wide { from { transform: translateX(-900px); } to { transform: none; } }
@@ -384,6 +384,11 @@ th { background: var(--card); font-weight: 600; }
       <div class="stop"><b>6:20</b><span><i>The Polar Express</i></span></div>
       <div class="stop"><b>8:00</b><span>Goodie bags and goodbyes</span></div>
     </div>
+  </section>
+  <div class="coupler" aria-hidden="true"><i></i><i></i></div>
+  <section class="car" id="cocktails" aria-labelledby="cocktails-h">
+    <h2 id="cocktails-h">Last Stop: Cocktails</h2>
+    <p>For the grown-ups: we'll be mixing sample Christmas cocktails for parents to try. 21 and over.</p>
   </section>
   </div>
 
