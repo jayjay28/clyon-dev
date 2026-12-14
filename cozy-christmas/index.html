@@ -731,10 +731,10 @@ function horn() {
     if (ac.state === "suspended") ac.resume();
     Horn.played = true;
     const t = ac.currentTime + 0.05, out = ac.createGain(), lp = ac.createBiquadFilter();
-    out.gain.value = 0.16; lp.type = "lowpass"; lp.frequency.value = 1600; lp.connect(out); out.connect(ac.destination);
-    const blast = (st, dur) => [277.18, 349.23, 415.3].forEach((f) => {
+    out.gain.value = 0.22; lp.type = "lowpass"; lp.frequency.value = 900; lp.Q.value = 0.8; lp.connect(out); out.connect(ac.destination);
+    const blast = (st, dur) => [69.3, 138.59, 174.61, 207.65].forEach((f) => {
       const o = ac.createOscillator(), g = ac.createGain(), wob = ac.createOscillator(), wg = ac.createGain();
-      o.type = "sawtooth"; o.frequency.setValueAtTime(f * 0.94, st); o.frequency.exponentialRampToValueAtTime(f, st + 0.12);
+      o.type = f < 100 ? "triangle" : "sawtooth"; o.frequency.setValueAtTime(f * 0.92, st); o.frequency.exponentialRampToValueAtTime(f, st + 0.12);
       wob.frequency.value = 5.5; wg.gain.value = f * 0.004; wob.connect(wg); wg.connect(o.frequency);
       g.gain.setValueAtTime(0.0001, st); g.gain.exponentialRampToValueAtTime(0.33, st + 0.07);
       g.gain.setValueAtTime(0.33, st + dur - 0.2); g.gain.exponentialRampToValueAtTime(0.0001, st + dur);
