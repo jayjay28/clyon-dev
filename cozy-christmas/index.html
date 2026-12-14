@@ -123,6 +123,10 @@ input:focus, textarea:focus, select:focus { border-color: var(--fg); outline: no
 .item .name { font-weight: 600; }
 .item .kind { font-size: 14px; color: var(--muted); }
 .item .who { font-size: 15px; color: var(--muted); font-style: italic; text-align: right; }
+.item.pick { cursor: pointer; font-weight: 400; }
+.item.taken input { width: 24px; height: 24px; flex: none; margin: 0; opacity: .45; }
+.item.pick input { width: 24px; height: 24px; flex: none; margin: 0; accent-color: #3F6B3E; cursor: pointer; }
+#food-go { width: 100%; margin-top: 14px; }
 .item .btn.pop { animation: pop .4s cubic-bezier(.3, 1.6, .5, 1) both; }
 @keyframes pop { from { transform: scale(.7); } to { transform: none; } }
 .also { display: grid; gap: 4px; padding-top: 10px; border-top: 1.5px dashed var(--line); }
@@ -361,6 +365,7 @@ th { background: var(--card); font-weight: 600; }
     <h2 id="table-h">Our Christmas Table</h2>
     <div class="progress"><div><b id="food-count">0 of 10</b> <span class="muted">dishes covered</span></div><div class="bar"><i id="food-bar"></i></div></div>
     <div class="list" id="food-list"></div>
+    <button class="btn" id="food-go" type="button" hidden>I'll bring these</button>
     <div class="also" id="also" hidden><h3>Also coming</h3><div id="also-list"></div></div>
   </section>
   <div class="coupler" aria-hidden="true"><i></i><i></i></div>
@@ -444,6 +449,7 @@ const S = { families: new Map(), claims: new Map(), me: null, priv: null, info: 
   privates: new Map(), infos: new Map() };
 const mineFid = () => S.me && S.me.fid;
 const claimOf = (slot) => S.claims.get(slot);
+const myClaims = (prefix) => { const out = []; for (const [slot, fid] of S.claims) if (fid === mineFid() && slot.startsWith(prefix)) out.push(slot.slice(prefix.length)); return out; };
 const myClaim = (prefix) => { for (const [slot, fid] of S.claims) if (fid === mineFid() && slot.startsWith(prefix)) return slot.slice(prefix.length); return null; };
 const famName = (fid) => (S.families.get(fid) || {}).name || "A family";
 
@@ -547,17 +553,23 @@ function calUrl(addr) {
     details: "Christmas pajamas for everyone! " + SITE, location: addr || "Union, NJ" });
   return "https://calendar.google.com/calendar/render?" + p;
 }
+// the food board is a checklist: tick what you'll bring, then one button saves it (or, before you RSVP, opens the form with those ticked)
+let boardPicks = null;   // null = nothing changed yet, so the ticks show what you're already bringing
+function boardSel() { return boardPicks || new Set(S.me ? myClaims("food-") : []); }
+function boardChanged() { const mine = new Set(S.me ? myClaims("food-") : []), sel = boardSel(); return sel.size !== mine.size || [...sel].some((x) => !mine.has(x)); }
 function renderFood() {
-  const mine = myClaim("food-"), canAct = !!S.invite || !!S.me;
+  const sel = boardSel();
   let filled = 0;
   $("#food-list").innerHTML = FOOD.map((f) => {
     const by = claimOf("food-" + f.id), yours = by && by === mineFid();
     if (by) filled++;
-    const right = yours ? `<button class="btn mine small pop" data-act="unfood" data-id="${f.id}" aria-label="You're bringing ${esc(f.name)}. Tap to let it go.">Yours ✓</button>`
-      : by ? `<span class="who">${esc(famName(by))}</span>`
-      : `<button class="btn small" data-act="food" data-id="${f.id}"${canAct ? "" : " disabled"}>I'll bring it</button>`;
-    return `<div class="item"><div class="what"><div class="name">${esc(f.name)}</div><div class="kind">${esc(f.kind)}</div></div>${right}</div>`;
+    const what = `<div class="what"><div class="name">${esc(f.name)}</div><div class="kind">${esc(f.kind)}</div></div>`;
+    if (by && !yours) return `<div class="item taken"><input type="checkbox" checked disabled tabindex="-1" aria-hidden="true">${what}<span class="who">${esc(famName(by))}</span></div>`;
+    return `<label class="item pick"><input type="checkbox" data-food="${f.id}"${sel.has(f.id) ? " checked" : ""}>${what}${yours ? `<span class="who">You</span>` : ""}</label>`;
   }).join("");
+  const changed = boardChanged(), rsvped = S.me && S.families.has(S.me.fid);
+  $("#food-go").hidden = !changed;
+  $("#food-go").textContent = !rsvped ? "I'll bring these" : sel.size ? "Save what we're bringing" : "Save";
   $("#food-count").textContent = `${filled} of ${FOOD.length}`;
   $("#food-bar").style.width = (filled / FOOD.length * 100) + "%";
   const extras = [...S.families.entries()].filter(([, v]) => v.extra && v.extra.dish);
@@ -579,7 +591,7 @@ function renderJobs() {
 function render() { renderCta(); renderFood(); renderJobs(); if (S.host) renderHost(); }
 
 // ---------- the RSVP form ----------
-let adults = 1, pickFood = null, pickJob = null;
+let adults = 1, pickFood = new Set(), pickJob = null;
 function kidRow(k = {}) {
   const row = document.createElement("div");
   row.className = "kid";
@@ -595,14 +607,14 @@ function choices() {
   const mineF = myClaim("food-"), mineJ = myClaim("job-");
   $("#food-choices").innerHTML = FOOD.map((f) => {
     const by = claimOf("food-" + f.id), taken = by && by !== mineFid();
-    return `<label class="choice"><input type="radio" name="food" value="${f.id}"${taken ? " disabled" : ""}${pickFood === f.id ? " checked" : ""}> ${esc(f.name)} <span class="hint">${esc(f.kind)}</span>${taken ? ` <span class="who">· ${esc(famName(by))}</span>` : ""}</label>`;
-  }).join("") + `<label class="choice"><input type="radio" name="food" value="extra"${pickFood === "extra" ? " checked" : ""}> Something else</label>`;
+    return `<label class="choice"><input type="checkbox" name="food" value="${f.id}"${taken ? " disabled" : ""}${pickFood.has(f.id) && !taken ? " checked" : ""}> ${esc(f.name)} <span class="hint">${esc(f.kind)}</span>${taken ? ` <span class="who">· ${esc(famName(by))}</span>` : ""}</label>`;
+  }).join("") + `<label class="choice"><input type="checkbox" name="food" value="extra"${pickFood.has("extra") ? " checked" : ""}> Something else</label>`;
   $("#job-choices").innerHTML = JOBS.map((j) => {
     const by = claimOf("job-" + j.id), taken = by && by !== mineFid();
     return `<label class="choice"><input type="radio" name="job" value="${j.id}"${taken ? " disabled" : ""}${pickJob === j.id ? " checked" : ""}> ${esc(j.name)}${taken ? ` <span class="who">· ${esc(famName(by))}</span>` : ""}</label>`;
   }).join("") + `<label class="choice"><input type="radio" name="job" value="setup"${pickJob === "setup" ? " checked" : ""}> Setup or cleanup</label>`
     + `<label class="choice"><input type="radio" name="job" value=""${!pickJob ? " checked" : ""}> Not this time</label>`;
-  $("#extra").hidden = pickFood !== "extra";
+  $("#extra").hidden = !pickFood.has("extra");
 }
 function openForm(preFood, preJob) {
   const fam = S.me && S.families.get(S.me.fid), p = S.priv || {};
@@ -613,7 +625,7 @@ function openForm(preFood, preJob) {
   $("#f-allergies").value = p.allergies || "";
   const ex = (fam && fam.extra) || {};
   $("#f-dish").value = ex.dish || ""; $("#f-servings").value = ex.servings || ""; $("#f-allergens").value = ex.allergens || "";
-  pickFood = preFood || myClaim("food-") || (ex.dish ? "extra" : null);
+  pickFood = new Set(preFood || myClaims("food-")); if (ex.dish) pickFood.add("extra");
   pickJob = preJob || myClaim("job-") || (fam && fam.setup ? "setup" : null);
   choices();
   $("#form-msg").textContent = "";
@@ -629,11 +641,11 @@ function closeForm() { S.editing = false; $("#rsvp").hidden = true; $("#rsvp-cou
 function readForm() {
   const kids = [...$("#kids").children].map((r) => { const [n, a] = r.querySelectorAll("input"); return { name: n.value.trim().slice(0, 40), age: a.value === "" ? null : Math.max(0, Math.min(17, parseInt(a.value, 10))) }; })
     .filter((k) => k.name || k.age !== null);
-  const food = (document.querySelector('input[name=food]:checked') || {}).value || null;
+  const food = $$('input[name=food]:checked').map((x) => x.value);
   const job = (document.querySelector('input[name=job]:checked') || {}).value || null;
   return { name: $("#f-family").value.trim(), parent: $("#f-parent").value.trim(), email: $("#f-email").value.trim(), adults, kids,
     allergies: $("#f-allergies").value.trim(), food, job,
-    extra: food === "extra" ? { dish: $("#f-dish").value.trim().slice(0, 80), servings: parseInt($("#f-servings").value, 10) || null, allergens: $("#f-allergens").value.trim().slice(0, 80) } : null };
+    extra: food.includes("extra") ? { dish: $("#f-dish").value.trim().slice(0, 80), servings: parseInt($("#f-servings").value, 10) || null, allergens: $("#f-allergens").value.trim().slice(0, 80) } : null };
 }
 
 async function submitForm(e) {
@@ -642,15 +654,16 @@ async function submitForm(e) {
   const bad = !v.name ? ["#f-family", "Add your family name."] : !v.parent ? ["#f-parent", "Add your name."]
     : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email) ? ["#f-email", "Check your email address."]
     : v.kids.some((k) => !k.name) ? [null, "Add a first name for each kid, or remove the empty row."]
-    : !v.food ? [null, "Pick something your family will bring."]
-    : v.food === "extra" && !v.extra.dish ? ["#f-dish", "Tell us what you're bringing."] : null;
+    : !v.food.length ? [null, "Pick something your family will bring."]
+    : v.food.includes("extra") && !v.extra.dish ? ["#f-dish", "Tell us what you're bringing."] : null;
   if (bad) { msg.textContent = bad[1]; if (bad[0]) $(bad[0]).focus(); return; }
   const isNew = !(S.me && S.families.has(S.me.fid));
   const fid = isNew ? (S.me && S.me.fid) || rid(20) : S.me.fid, key = isNew ? (S.me && S.me.key) || rid(32) : S.me.key;
-  const oldF = isNew ? null : myClaim("food-"), oldJ = isNew ? null : myClaim("job-");
-  const newF = v.food !== "extra" ? v.food : null, newJ = v.job && v.job !== "setup" ? v.job : null;
+  const oldF = isNew ? [] : myClaims("food-"), oldJ = isNew ? null : myClaim("job-");
+  const newF = v.food.filter((x) => x !== "extra"), newJ = v.job && v.job !== "setup" ? v.job : null;
   const add = [], del = [];
-  if (oldF !== newF) { if (oldF) del.push("food-" + oldF); if (newF) add.push("food-" + newF); }
+  oldF.filter((x) => !newF.includes(x)).forEach((x) => del.push("food-" + x));
+  newF.filter((x) => !oldF.includes(x)).forEach((x) => add.push("food-" + x));
   if (oldJ !== newJ) { if (oldJ) del.push("job-" + oldJ); if (newJ) add.push("job-" + newJ); }
   const pub = { name: v.name.slice(0, 60), adults: v.adults, kids: v.kids.length, extra: v.extra, setup: v.job === "setup" };
   const priv = { parent: v.parent.slice(0, 60), email: v.email.slice(0, 120), kidList: v.kids, allergies: v.allergies.slice(0, 300), ...(S.priv ? {} : { invite: S.invite }) };
@@ -661,7 +674,7 @@ async function submitForm(e) {
     store.set("xmas-me", JSON.stringify(S.me));
     if (!S.info) S.info = await B.getInfo(PARTY).catch(() => null);
     if (isNew) { S.justBooked = true; sendConfirmation(key); horn(); }
-    closeForm(); render();
+    boardPicks = null; closeForm(); render();
     $("#cta").scrollIntoView({ behavior: "smooth", block: "center" });
     toast(isNew ? "You're on the train! Check your email." : "Saved.");
   } catch (err) {
@@ -676,16 +689,26 @@ function sendConfirmation(key) {
   fetch(EMAIL_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: key }).catch(() => {});
 }
 
+async function saveBoard() {
+  const sel = [...boardSel()];
+  if (!S.me || !S.families.has(S.me.fid)) { openForm(sel, null); return; }
+  const mine = myClaims("food-"), add = sel.filter((x) => !mine.includes(x)).map((x) => "food-" + x), del = mine.filter((x) => !sel.includes(x)).map((x) => "food-" + x);
+  if (!sel.length && !(S.families.get(S.me.fid).extra || {}).dish && !confirm("Bring nothing from the list? You can still bring something else from Change our RSVP.")) return;
+  $("#food-go").disabled = true;
+  try { await B.save({ fid: S.me.fid, key: S.me.key, isNew: false, pub: null, add, del }); boardPicks = null; renderFood(); toast("Saved what you're bringing."); }
+  catch (e) { console.warn(e); boardPicks = null; renderFood(); toast("Someone just took one of those. Check the list and try again."); }
+  finally { $("#food-go").disabled = false; }
+}
 async function claim(kind, id, on) {
-  if (!S.me || !S.families.has(S.me.fid)) { if (!S.invite) { toast("Open your invite link to sign up."); return; } openForm(kind === "food" ? id : null, kind === "job" ? id : null); return; }
+  if (!S.me || !S.families.has(S.me.fid)) { openForm(null, id); return; }
   const prefix = kind + "-", old = myClaim(prefix), add = [], del = [];
   if (on) { if (old) del.push(prefix + old); add.push(prefix + id); } else del.push(prefix + id);
   const fam = S.families.get(S.me.fid);
-  const pub = on && kind === "food" && fam.extra ? { ...fam, extra: null } : on && kind === "job" && fam.setup ? { ...fam, setup: false } : null;
+  const pub = on && fam.setup ? { ...fam, setup: false } : null;
   try {
     await B.save({ fid: S.me.fid, key: S.me.key, isNew: false, pub, add, del });
-    const item = (kind === "food" ? FOOD : JOBS).find((x) => x.id === id);
-    toast(on ? (kind === "food" ? `You're bringing ${item.name}.` : `You're leading ${item.name}.`) : `Let go of ${item.name}.`);
+    const item = JOBS.find((x) => x.id === id);
+    toast(on ? `You're leading ${item.name}.` : `Let go of ${item.name}.`);
   } catch (e) { console.warn(e); toast(on ? "Someone just took that one." : "That didn't save. Try again."); }
 }
 
@@ -706,9 +729,10 @@ function renderHost() {
   if (!hostWired) { hostWired = true; B.onPrivates((m) => { S.privates = m; renderHost(); }); B.onInfos((m) => { S.infos = m; renderHost(); }); }
   const rows = [...S.families.entries()].map(([fid, f]) => {
     const p = [...S.privates.values()].find((x) => x.fid === fid) || {};
-    const food = FOOD.find((x) => claimOf("food-" + x.id) === fid), job = JOBS.find((x) => claimOf("job-" + x.id) === fid);
+    const foods = FOOD.filter((x) => claimOf("food-" + x.id) === fid), job = JOBS.find((x) => claimOf("job-" + x.id) === fid);
     return { fid, family: f.name, parent: p.parent || "", email: p.email || "", adults: f.adults || 0, kidList: p.kidList || [], allergies: p.allergies || "",
-      bringing: food ? food.name + (food.name === "Family choice" ? ` (${food.kind})` : "") : f.extra ? `${f.extra.dish}${f.extra.servings ? `, serves ${f.extra.servings}` : ""}${f.extra.allergens ? `, has ${f.extra.allergens}` : ""}` : "",
+      bringing: [...foods.map((x) => x.name + (x.name === "Family choice" ? ` (${x.kind})` : "")),
+        ...(f.extra && f.extra.dish ? [`${f.extra.dish}${f.extra.servings ? `, serves ${f.extra.servings}` : ""}${f.extra.allergens ? `, has ${f.extra.allergens}` : ""}`] : [])].join("; "),
       leading: job ? job.name : f.setup ? "Setup or cleanup" : "", emailed: !!p.emailed };
   });
   const kids = rows.flatMap((r) => r.kidList), adultsN = rows.reduce((a, r) => a + r.adults, 0);
@@ -753,11 +777,15 @@ document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-act]"); if (!b) return;
   const a = b.dataset.act, id = b.dataset.id;
   if (a === "rsvp" || a === "edit") openForm();
-  else if (a === "food" || a === "unfood") claim("food", id, a === "food");
   else if (a === "job" || a === "unjob") claim("job", id, a === "job");
 });
 $("#rsvp-form").addEventListener("submit", submitForm);
-$("#rsvp-form").addEventListener("change", (e) => { if (e.target.name === "food") { pickFood = e.target.value; $("#extra").hidden = pickFood !== "extra"; } if (e.target.name === "job") pickJob = e.target.value || null; });
+$("#food-list").addEventListener("change", (e) => {
+  const id = e.target.dataset.food; if (!id) return;
+  const sel = new Set(boardSel()); e.target.checked ? sel.add(id) : sel.delete(id); boardPicks = sel; renderFood();
+});
+$("#food-go").addEventListener("click", saveBoard);
+$("#rsvp-form").addEventListener("change", (e) => { if (e.target.name === "food") { e.target.checked ? pickFood.add(e.target.value) : pickFood.delete(e.target.value); $("#extra").hidden = !pickFood.has("extra"); } if (e.target.name === "job") pickJob = e.target.value || null; });
 $$("[data-step]").forEach((b) => b.addEventListener("click", () => { adults = Math.max(1, Math.min(12, adults + +b.dataset.step)); $("#f-adults").textContent = adults; }));
 function $$(s) { return [...document.querySelectorAll(s)]; }
 $("#add-kid").onclick = () => kidRow().querySelector("input").focus();
