@@ -431,7 +431,7 @@ th { background: var(--card); font-weight: 600; }
 // ---------- what's on offer ----------
 const FOOD = [
   ["pizza", "Pizza", "Main dish"], ["nuggets", "Chicken nuggets", "Main dish"],
-  ["fruit", "Fruit platter", "Side dish"], ["appetizer", "Family choice", "Appetizer"], ["dessert", "Family choice", "Dessert"],
+  ["fruit", "Fruit platter", "Side dish"], ["dessert", "Dessert", "Your choice"],
   ["drinks", "Juice", "Drinks"], ["popcorn", "Popcorn", "Movie treats"], ["cocoa", "Hot chocolate and toppings", "Movie treats"]
 ].map(([id, name, kind]) => ({ id, name, kind }));
 const JOBS = [["ceramic", "Snow globe making"], ["ornaments", "Slime making"], ["gingerbread", "Family games"]]   // ids kept from the first list; the database rules allow these ids
@@ -734,7 +734,7 @@ function renderHost() {
     const p = [...S.privates.values()].find((x) => x.fid === fid) || {};
     const foods = FOOD.filter((x) => claimOf("food-" + x.id) === fid), job = JOBS.find((x) => claimOf("job-" + x.id) === fid);
     return { fid, family: f.name, parent: p.parent || "", email: p.email || "", adults: f.adults || 0, kidList: p.kidList || [], allergies: p.allergies || "",
-      bringing: [...foods.map((x) => x.name + (x.name === "Family choice" ? ` (${x.kind})` : "")),
+      bringing: [...foods.map((x) => x.name),
         ...(f.extra && f.extra.dish ? [`${f.extra.dish}${f.extra.servings ? `, serves ${f.extra.servings}` : ""}${f.extra.allergens ? `, has ${f.extra.allergens}` : ""}`] : [])].join("; "),
       leading: job ? job.name : f.setup ? "Setup or cleanup" : "", emailed: !!p.emailed };
   });
