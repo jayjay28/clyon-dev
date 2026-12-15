@@ -800,6 +800,7 @@ let hostWired = false;
 function renderHost() {
   $("#host").hidden = location.hash !== "#host";
   if ($("#host").hidden) return;
+  if (!renderHost.shown) { renderHost.shown = true; setTimeout(() => $("#host").scrollIntoView({ behavior: "smooth" }), 300); }
   $("#host-signin").hidden = S.host; $("#host-body").hidden = !S.host;
   if (!S.host) return;
   if (!hostWired) { hostWired = true; B.onPrivates((m) => { S.privates = m; renderHost(); }); B.onInfos((m) => { S.infos = m; renderHost(); }); }
@@ -881,7 +882,7 @@ $("#host-signin").addEventListener("submit", async (e) => {
   try { await B.sendLink(email); store.set("xmas-host-email", email); $("#host-msg").textContent = "Check your email for the sign-in link. Open it on this device."; }
   catch (err) { $("#host-msg").textContent = "Couldn't send the link. Check the email and try again."; }
 });
-addEventListener("hashchange", () => { if (/(^|[#&])(i|rsvp)=/.test(location.hash)) { location.reload(); return; } renderHost(); });
+addEventListener("hashchange", () => { if (/(^|[#&])(i|rsvp)=/.test(location.hash)) { location.reload(); return; } renderHost.shown = false; renderHost(); });
 
 // links: #rsvp=<key> (the link in a family's email)
 let hashKey = null;
