@@ -97,6 +97,26 @@ button { font: inherit; cursor: pointer; color: inherit; }
 
 /* form */
 form { display: grid; gap: 16px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* the RSVP: full screen, one question at a time */
+#rsvp:not([hidden]) { position: fixed; inset: 0; z-index: 50; margin: 0; border: 0; border-radius: 0; padding: 0 20px 24px; overflow-y: auto; display: block; }
+#rsvp .flow-top { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 14px; max-width: 560px; margin: 0 auto; padding: 14px 0 10px; background: var(--card); }
+.flow-bar { flex: 1; height: 8px; border: 2px solid var(--fg); border-radius: 99px; overflow: hidden; background: #fff; }
+.flow-bar i { display: block; height: 100%; width: 0; background: var(--pine); transition: width .35s ease; }
+.flow-x { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--fg); background: #fff; font-size: 24px; line-height: 1; }
+#rsvp form { max-width: 560px; margin: 8vh auto 0; }
+.step { display: grid; gap: 12px; animation: step-in .35s cubic-bezier(.2, .7, .3, 1) both; }
+@keyframes step-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.q { font: 400 clamp(28px, 7vw, 38px)/1.1 var(--display); color: var(--red); }
+.step > .hint { margin: -4px 0 4px; }
+.step input:not([type=checkbox]):not([type=radio]), .step textarea { font-size: 20px; }
+.flow-nav { display: flex; align-items: center; gap: 16px; }
+.flow-nav .btn.big { flex: 1; }
+.flow-nav .link { min-width: 56px; }
+/* the two lists start folded */
+.fold summary { cursor: pointer; font-weight: 600; color: var(--red); text-decoration: underline; list-style: none; min-height: 44px; display: flex; align-items: center; }
+.fold summary::-webkit-details-marker { display: none; }
+.fold[open] summary { margin-bottom: 4px; }
 .field { display: grid; gap: 6px; min-width: 0; }
 label, legend { font-weight: 600; padding: 0; }
 .hint { font-weight: 400; color: var(--muted); font-size: 15px; }
@@ -110,8 +130,13 @@ input:focus, textarea:focus, select:focus { border-color: var(--fg); outline: no
 .stepper output { min-width: 28px; text-align: center; font: 400 26px/1 var(--display); }
 .kid { display: grid; grid-template-columns: 1fr 88px 48px; gap: 8px; align-items: center; }
 .kid .x { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--line); background: #fff; font-size: 20px; }
-.choice { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 500; }
-.choice input { width: 22px; height: 22px; accent-color: var(--pine); margin: 0; }
+#food-choices, #job-choices { display: grid; gap: 10px; }
+.choice { display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 10px 16px; background: #fff; border: 2px solid var(--line); border-radius: 14px; cursor: pointer; }
+.choice:has(input:checked) { border-color: var(--pine); background: #EEF5EF; }
+.choice input { width: 24px; height: 24px; flex: none; accent-color: var(--pine); margin: 0; }
+.choice b { display: block; font-weight: 600; font-size: 18px; line-height: 1.2; }
+.choice small { display: block; font-weight: 400; font-size: 14px; color: var(--muted); }
+.covered { margin: 4px 2px 0; font-size: 14px; color: var(--muted); }
 .choice .who { color: var(--muted); font-style: italic; font-weight: 400; }
 .extra { display: grid; gap: 10px; padding: 12px; border: 2px dashed var(--line); border-radius: 12px; }
 .extra .two { display: grid; grid-template-columns: 110px 1fr; gap: 8px; }
@@ -139,8 +164,14 @@ input:focus, textarea:focus, select:focus { border-color: var(--fg); outline: no
 .also h3 { margin: 0; font-size: 15px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 
 /* schedule */
-.stop { display: flex; gap: 14px; padding: 8px 0; border-top: 1.5px dashed var(--line); }
-.stop b { width: 48px; flex: none; color: var(--red); }
+/* the agenda as a train track: stations joined by rails and ties */
+.timeline { list-style: none; margin: 4px 0 0; padding: 0; }
+.timeline li { position: relative; display: flex; align-items: center; gap: 16px; min-height: 72px; font-size: 18px; font-weight: 600; line-height: 1.25; }
+.timeline li:not(:last-child)::before { content: ""; position: absolute; left: 15px; top: 50%; height: 100%; width: 14px; box-sizing: border-box;
+  border-left: 3px solid var(--fg); border-right: 3px solid var(--fg); background: repeating-linear-gradient(to bottom, #8B5537 0 4px, transparent 4px 12px); }
+.timeline .dot { position: relative; z-index: 1; flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--gold); border: 3px solid var(--fg);
+  display: grid; place-items: center; font: 400 20px/1 var(--display); color: var(--fg); }
+.timeline li:last-child .dot { background: var(--red); color: var(--cream); }
 
 /* host */
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
@@ -173,16 +204,14 @@ th { background: var(--card); font-weight: 600; }
   .car.gold .tiles3 { margin: 0; gap: 14px; }
   .tiles3 li { padding: 18px 10px; }
   .tiles3 b { font-size: 20px; }
-  #rsvp form { grid-template-columns: 1fr 1fr; column-gap: 28px; }
-  #rsvp form > fieldset, #rsvp form > .msg, #rsvp form > .btn.big, #rsvp form > .form-foot, #rsvp form > .field:has(textarea) { grid-column: 1 / -1; }
   .kid { max-width: 560px; }
-  #food-choices, #job-choices { display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; }
   .yard { display: grid; grid-template-columns: 1fr 1fr; gap: 0 36px; align-items: start; }
-  .yard > #table { grid-row: 1 / span 3; }
+  .yard > #table { grid-column: 1; grid-row: 1; } .yard > #helpers { grid-column: 1; grid-row: 2; margin-top: 22px; }
+  .yard > #journey { grid-column: 2; grid-row: 1; } .yard > #cocktails { grid-column: 2; grid-row: 2; }
   .yard > .coupler { display: none; }
   .yard > #helpers, .yard > #journey { position: relative; }
-  .yard > #journey, .yard > #cocktails { margin-top: 22px; }
-  .yard > #helpers::before, .yard > #journey::before, .yard > #cocktails::before { content: ""; position: absolute; left: -39px; top: 60px; width: 36px; height: 10px; background: #0B1124; box-shadow: 0 60px 0 #0B1124; }
+  .yard > #cocktails { margin-top: 22px; }
+  .yard > #journey::before, .yard > #cocktails::before { content: ""; position: absolute; left: -39px; top: 60px; width: 36px; height: 10px; background: #0B1124; box-shadow: 0 60px 0 #0B1124; }
   .wide .arrive { animation-name: arrive-wide; }
 }
 @keyframes arrive-wide { from { transform: translateX(-900px); } to { transform: none; } }
@@ -205,6 +234,7 @@ th { background: var(--card); font-weight: 600; }
 @keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 .lamp { animation: twinkle 2.4s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
+  .step, .flow-bar i { animation: none; transition: none; }
   .snow, .ties, .wheel, .arrive, .rock, .puff, .twinkle, .lamp, .ticket.punch, .item .btn.pop { animation: none; }
   .puff { opacity: 0; }
 }
@@ -325,26 +355,30 @@ th { background: var(--card); font-weight: 600; }
   </section>
   <div class="coupler" aria-hidden="true"><i></i><i></i></div>
 
-  <section class="car" id="rsvp" aria-labelledby="rsvp-h" hidden>
-    <h2 id="rsvp-h">Your family</h2>
+  <section class="car" id="rsvp" role="dialog" aria-modal="true" aria-labelledby="rsvp-h" hidden>
+    <h2 id="rsvp-h" class="sr">Your RSVP</h2>
+    <div class="flow-top"><div class="flow-bar"><i id="flow-bar"></i></div><button type="button" class="flow-x" id="form-cancel" aria-label="Close">×</button></div>
     <form id="rsvp-form" novalidate>
-      <div class="field"><label for="f-family">Family name</label><input id="f-family" type="text" maxlength="60" placeholder="The Rivera family" autocomplete="family-name" required></div>
-      <div class="field"><label for="f-parent">Your name</label><input id="f-parent" type="text" maxlength="60" autocomplete="name" required></div>
-      <div class="field"><label for="f-email">Email <span class="hint">for your confirmation and the address</span></label><input id="f-email" type="email" maxlength="120" autocomplete="email" required></div>
-      <div class="field">
-        <span class="label" id="adults-l" style="font-weight:600">Grown-ups coming</span>
-        <div class="stepper" role="group" aria-labelledby="adults-l">
-          <button type="button" data-step="-1" aria-label="One fewer grown-up">−</button><output id="f-adults" aria-live="polite">1</output><button type="button" data-step="1" aria-label="One more grown-up">+</button>
+      <div class="step" data-check="family"><label class="q" for="f-family">What's your family name?</label><input id="f-family" type="text" maxlength="60" placeholder="The Rivera family" autocomplete="family-name" required></div>
+      <div class="step" data-check="parent"><label class="q" for="f-parent">And your name?</label><input id="f-parent" type="text" maxlength="60" autocomplete="name" required></div>
+      <div class="step" data-check="email"><label class="q" for="f-email">What's your email?</label><p class="hint">Your golden ticket and the address go here.</p><input id="f-email" type="email" maxlength="120" autocomplete="email" required></div>
+      <div class="step" data-check="kids">
+        <span class="q">Who's coming?</span>
+        <div class="field">
+          <span class="label" id="adults-l" style="font-weight:600">Grown-ups</span>
+          <div class="stepper" role="group" aria-labelledby="adults-l">
+            <button type="button" data-step="-1" aria-label="One fewer grown-up">−</button><output id="f-adults" aria-live="polite">1</output><button type="button" data-step="1" aria-label="One more grown-up">+</button>
+          </div>
         </div>
+        <fieldset>
+          <legend>Kids <span class="hint">first name and age</span></legend>
+          <div id="kids"></div>
+          <button type="button" class="btn line small" id="add-kid" style="justify-self:start">Add a kid</button>
+        </fieldset>
       </div>
-      <fieldset>
-        <legend>Kids coming <span class="hint">first name and age</span></legend>
-        <div id="kids"></div>
-        <button type="button" class="btn line small" id="add-kid" style="justify-self:start">Add a kid</button>
-      </fieldset>
-      <div class="field"><label for="f-allergies">Food allergies or diet needs <span class="hint">only the hosts see this</span></label><textarea id="f-allergies" maxlength="300"></textarea></div>
-      <fieldset>
-        <legend>What will your family bring?</legend>
+      <div class="step"><label class="q" for="f-allergies">Any food allergies or diet needs?</label><p class="hint">Only the hosts see this. Leave it empty if none.</p><textarea id="f-allergies" maxlength="300"></textarea></div>
+      <div class="step" data-check="food">
+        <span class="q">What will your family bring?</span><p class="hint">Pick one or more.</p>
         <div id="food-choices"></div>
         <div class="extra" id="extra" hidden>
           <div class="field"><label for="f-dish">What are you bringing?</label><input id="f-dish" type="text" maxlength="80"></div>
@@ -353,17 +387,11 @@ th { background: var(--card); font-weight: 600; }
             <div class="field"><label for="f-allergens">Allergens in it <span class="hint">e.g. nuts</span></label><input id="f-allergens" type="text" maxlength="80"></div>
           </div>
         </div>
-      </fieldset>
-      <fieldset>
-        <legend>Want to lead an activity? <span class="hint">We have the supplies</span></legend>
-        <div id="job-choices"></div>
-      </fieldset>
-      <p class="msg" id="form-msg" role="alert"></p>
-      <button class="btn big" type="submit" id="submit">Get your golden ticket</button>
-      <div class="form-foot">
-        <button type="button" class="link" id="form-cancel">Never mind</button>
-        <button type="button" class="link" id="not-coming" hidden>We can't make it anymore</button>
       </div>
+      <div class="step"><span class="q">Want to lead an activity?</span><p class="hint">We have the supplies.</p><div id="job-choices"></div></div>
+      <p class="msg" id="form-msg" role="alert"></p>
+      <div class="flow-nav"><button type="button" class="link" id="flow-back">Back</button><button class="btn big" type="submit" id="submit">Next</button></div>
+      <div class="form-foot"><button type="button" class="link" id="not-coming" hidden>We can't make it anymore</button></div>
     </form>
   </section>
   <div class="coupler light" id="rsvp-coupler" aria-hidden="true" hidden><i></i><i></i></div>
@@ -372,27 +400,32 @@ th { background: var(--card); font-weight: 600; }
   <section class="car" id="table" aria-labelledby="table-h">
     <h2 id="table-h">Our Christmas Table</h2>
     <div class="progress"><div><b id="food-count">0 of 10</b> <span class="muted">dishes covered</span></div><div class="bar"><i id="food-bar"></i></div></div>
-    <div class="list" id="food-list"></div>
-    <button class="btn" id="food-go" type="button" hidden>I'll bring these</button>
-    <div class="also" id="also" hidden><h3>Also coming</h3><div id="also-list"></div></div>
+    <details class="fold"><summary>See the list</summary>
+      <div class="list" id="food-list"></div>
+      <button class="btn" id="food-go" type="button" hidden>I'll bring these</button>
+      <div class="also" id="also" hidden><h3>Also coming</h3><div id="also-list"></div></div>
+    </details>
   </section>
   <div class="coupler" aria-hidden="true"><i></i><i></i></div>
 
   <section class="car" id="helpers" aria-labelledby="helpers-h">
     <h2 id="helpers-h">Santa's Helpers</h2>
-    <p class="muted">We have the supplies. You just run the table.</p>
-    <div class="list" id="job-list"></div>
+    <p class="muted" id="job-sum"></p>
+    <details class="fold"><summary>See them</summary>
+      <p class="muted">We have the supplies. You just run the table.</p>
+      <div class="list" id="job-list"></div>
+    </details>
   </section>
   <div class="coupler" aria-hidden="true"><i></i><i></i></div>
 
   <section class="car" id="journey" aria-labelledby="journey-h">
     <h2 id="journey-h">Our Journey to the North Pole</h2>
-    <div>
-      <div class="stop"><b>1</b><span>Welcome and snow globe making</span></div>
-      <div class="stop"><b>2</b><span>Slime making</span></div>
-      <div class="stop"><b>3</b><span>Family games</span></div>
-      <div class="stop"><b>4</b><span>Food and movie</span></div>
-    </div>
+    <ol class="timeline">
+      <li><span class="dot">1</span><span>Welcome and snow globe making</span></li>
+      <li><span class="dot">2</span><span>Slime making</span></li>
+      <li><span class="dot">3</span><span>Family games</span></li>
+      <li><span class="dot">4</span><span>Food and movie</span></li>
+    </ol>
   </section>
   <div class="coupler" aria-hidden="true"><i></i><i></i></div>
   <section class="car" id="cocktails" aria-labelledby="cocktails-h">
@@ -437,7 +470,7 @@ const FOOD = [
 const JOBS = [["ceramic", "Snow globe making"], ["ornaments", "Slime making"], ["gingerbread", "Family games"]]   // ids kept from the first list; the database rules allow these ids
   .map(([id, name]) => ({ id, name }));
 const FIXED_JOBS = [["Goodie bags", "Neighbor"], ["Movie setup", "Hosts"], ["Food and drinks", "Everyone"]];
-const EMAIL_URL = "";   // the Apps Script web app that sends the confirmation from Gmail (cozy-christmas-work/email.gs)
+const EMAIL_URL = "https://script.google.com/macros/s/AKfycbwFfb5qkkIr4qeiAM_EARJSBt5GzBcH4nxXSyrPtBQh2ZMWu-06KZuyT4Kczv1b_Tg/exec";   // the Apps Script web app that sends the confirmation from Gmail (cozy-christmas-work/email.gs)
 const SITE = "https://clyon.dev/cozy-christmas/";
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -581,6 +614,8 @@ function renderFood() {
   $("#also-list").innerHTML = extras.map(([fid, v]) => `<div class="item" style="min-height:0;border:0;padding:4px 0"><div class="what"><div class="name">${esc(v.extra.dish)}</div><div class="kind">${v.extra.servings ? `Serves ${esc(v.extra.servings)}` : ""}${v.extra.allergens ? ` · has ${esc(v.extra.allergens)}` : ""}</div></div><span class="who">${fid === mineFid() ? "You" : esc(v.name)}</span></div>`).join("");
 }
 function renderJobs() {
+  const led = JOBS.filter((j) => claimOf("job-" + j.id)).length;
+  $("#job-sum").textContent = `${led} of ${JOBS.length} activities have a leader`;
   const canAct = !!S.invite || !!S.me;
   $("#job-list").innerHTML = JOBS.map((j) => {
     const by = claimOf("job-" + j.id), yours = by && by === mineFid();
@@ -608,15 +643,17 @@ function kidRow(k = {}) {
 }
 function choices() {
   const mineF = myClaim("food-"), mineJ = myClaim("job-");
-  $("#food-choices").innerHTML = FOOD.map((f) => {
-    const by = claimOf("food-" + f.id), taken = by && by !== mineFid();
-    return `<label class="choice"><input type="checkbox" name="food" value="${f.id}"${taken ? " disabled" : ""}${pickFood.has(f.id) && !taken ? " checked" : ""}> ${esc(f.name)} <span class="hint">${esc(f.kind)}</span>${taken ? ` <span class="who">· ${esc(famName(by))}</span>` : ""}</label>`;
-  }).join("") + `<label class="choice"><input type="checkbox" name="food" value="extra"${pickFood.has("extra") ? " checked" : ""}> Something else</label>`;
-  $("#job-choices").innerHTML = JOBS.map((j) => {
-    const by = claimOf("job-" + j.id), taken = by && by !== mineFid();
-    return `<label class="choice"><input type="radio" name="job" value="${j.id}"${taken ? " disabled" : ""}${pickJob === j.id ? " checked" : ""}> ${esc(j.name)}${taken ? ` <span class="who">· ${esc(famName(by))}</span>` : ""}</label>`;
-  }).join("")
-    + `<label class="choice"><input type="radio" name="job" value=""${!pickJob ? " checked" : ""}> Not this time</label>`;
+  // only what's still open is offered; what other families took is one quiet line under it
+  const card = (type, name, value, title, sub, on) => `<label class="choice"><input type="${type}" name="${name}" value="${value}"${on ? " checked" : ""}><span><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</span></label>`;
+  const takenBy = (prefix, list) => list.filter((x) => { const by = claimOf(prefix + x.id); return by && by !== mineFid(); });
+  const openFood = FOOD.filter((f) => !takenBy("food-", [f]).length), doneFood = takenBy("food-", FOOD);
+  $("#food-choices").innerHTML = openFood.map((f) => card("checkbox", "food", f.id, f.name, f.kind, pickFood.has(f.id))).join("")
+    + card("checkbox", "food", "extra", "Something else", "Tell us what", pickFood.has("extra"))
+    + (doneFood.length ? `<p class="covered">Already covered: ${esc(doneFood.map((f) => f.name).join(", "))}</p>` : "");
+  const openJobs = JOBS.filter((j) => !takenBy("job-", [j]).length), doneJobs = takenBy("job-", JOBS);
+  $("#job-choices").innerHTML = openJobs.map((j) => card("radio", "job", j.id, j.name, "", pickJob === j.id)).join("")
+    + card("radio", "job", "", "Not this time", "", !pickJob)
+    + (doneJobs.length ? `<p class="covered">Already led: ${esc(doneJobs.map((j) => j.name).join(", "))}</p>` : "");
   $("#extra").hidden = !pickFood.has("extra");
 }
 function openForm(preFood, preJob) {
@@ -632,14 +669,36 @@ function openForm(preFood, preJob) {
   pickJob = preJob || myClaim("job-") || (fam && fam.setup ? "setup" : null);
   choices();
   $("#form-msg").textContent = "";
-  $("#submit").textContent = fam ? "Save changes" : "Get your golden ticket";
   $("#not-coming").hidden = !fam;
-  $("#rsvp").hidden = false; $("#rsvp-coupler").hidden = false;
-  renderCta();
-  $("#rsvp").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
-  setTimeout(() => (fam ? $("#f-family") : $("#f-family")).focus({ preventScroll: true }), 450);
+  $("#rsvp").hidden = false; document.body.style.overflow = "hidden";
+  renderCta(); showStep(0);
 }
-function closeForm() { S.editing = false; $("#rsvp").hidden = true; $("#rsvp-coupler").hidden = true; renderCta(); }
+function closeForm() { S.editing = false; $("#rsvp").hidden = true; document.body.style.overflow = ""; renderCta(); }
+
+// one question at a time: Next checks the question on screen; the last step saves
+let stepI = 0;
+const steps = () => $$("#rsvp-form .step");
+function showStep(i) {
+  const all = steps(), last = i === all.length - 1, editing = S.me && S.families.has(S.me.fid);
+  stepI = i; all.forEach((el, j) => { el.hidden = j !== i; });
+  $("#flow-bar").style.width = ((i + 1) / all.length * 100) + "%";
+  $("#flow-back").style.visibility = i ? "visible" : "hidden";
+  $("#submit").textContent = !last ? "Next" : editing ? "Save changes" : "Get your golden ticket";
+  $("#not-coming").hidden = !(editing && last);
+  $("#form-msg").textContent = "";
+  $("#rsvp").scrollTop = 0;
+  const first = all[i].querySelector("input:not([type=checkbox]):not([type=radio]), textarea");
+  if (first && matchMedia("(hover: hover)").matches) setTimeout(() => first.focus({ preventScroll: true }), 60);
+}
+function checkStep(i) {
+  const v = readForm(), c = steps()[i].dataset.check;
+  return c === "family" && !v.name ? ["#f-family", "Add your family name."]
+    : c === "parent" && !v.parent ? ["#f-parent", "Add your name."]
+    : c === "email" && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email) ? ["#f-email", "Check your email address."]
+    : c === "kids" && v.kids.some((k) => !k.name) ? [null, "Add a first name for each kid, or remove the empty row."]
+    : c === "food" && !v.food.length ? [null, "Pick something your family will bring."]
+    : c === "food" && v.food.includes("extra") && !v.extra.dish ? ["#f-dish", "Tell us what you're bringing."] : null;
+}
 
 function readForm() {
   const kids = [...$("#kids").children].map((r) => { const [n, a] = r.querySelectorAll("input"); return { name: n.value.trim().slice(0, 40), age: a.value === "" ? null : Math.max(0, Math.min(17, parseInt(a.value, 10))) }; })
@@ -653,13 +712,12 @@ function readForm() {
 
 async function submitForm(e) {
   e.preventDefault();
-  const v = readForm(), msg = $("#form-msg");
-  const bad = !v.name ? ["#f-family", "Add your family name."] : !v.parent ? ["#f-parent", "Add your name."]
-    : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email) ? ["#f-email", "Check your email address."]
-    : v.kids.some((k) => !k.name) ? [null, "Add a first name for each kid, or remove the empty row."]
-    : !v.food.length ? [null, "Pick something your family will bring."]
-    : v.food.includes("extra") && !v.extra.dish ? ["#f-dish", "Tell us what you're bringing."] : null;
-  if (bad) { msg.textContent = bad[1]; if (bad[0]) $(bad[0]).focus(); return; }
+  const msg = $("#form-msg"), n = steps().length;
+  const here = checkStep(stepI);
+  if (here) { msg.textContent = here[1]; if (here[0]) $(here[0]).focus(); return; }
+  if (stepI < n - 1) { showStep(stepI + 1); return; }
+  for (let i = 0; i < n; i++) { const bad = checkStep(i); if (bad) { showStep(i); msg.textContent = bad[1]; return; } }
+  const v = readForm();
   const isNew = !(S.me && S.families.has(S.me.fid));
   const fid = isNew ? (S.me && S.me.fid) || rid(20) : S.me.fid, key = isNew ? (S.me && S.me.key) || rid(32) : S.me.key;
   const oldF = isNew ? [] : myClaims("food-"), oldJ = isNew ? null : myClaim("job-");
@@ -793,6 +851,8 @@ $$("[data-step]").forEach((b) => b.addEventListener("click", () => { adults = Ma
 function $$(s) { return [...document.querySelectorAll(s)]; }
 $("#add-kid").onclick = () => kidRow().querySelector("input").focus();
 $("#form-cancel").onclick = closeForm;
+$("#flow-back").onclick = () => showStep(Math.max(0, stepI - 1));
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#rsvp").hidden) closeForm(); });
 $("#not-coming").onclick = notComing;
 $("#csv").onclick = csv;
 $("#copy-invite").onclick = async () => { try { await navigator.clipboard.writeText($("#invite-link").value); toast("Invite link copied."); } catch (e) { $("#invite-link").select(); } };
