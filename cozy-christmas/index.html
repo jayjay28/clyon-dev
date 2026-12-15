@@ -25,6 +25,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Shrikhand&display=swap">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-3JRGP74NNE"></script>
+<script>
+// Visits and RSVP steps only. No names, emails or answers are sent.
+window.dataLayer = window.dataLayer || []; function gtag(){ dataLayer.push(arguments); }
+const TRACK = !/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !location.search.includes("fake");
+gtag("js", new Date());
+gtag("config", "G-3JRGP74NNE", { page_title: "Cozy Christmas", page_location: location.origin + location.pathname, send_page_view: TRACK, allow_google_signals: false, allow_ad_personalization_signals: false });
+function track(name, params) { if (TRACK) gtag("event", name, Object.assign({ site: "cozy-christmas" }, params || {})); }
+</script>
 <style>
 /* One scrolling page: the night train, then the details, the RSVP, the food list, the helpers and the schedule.
    Sections are train cars: cream cards joined by couplers on a navy night. Host view at #host. */
@@ -672,6 +681,7 @@ function choices() {
   $("#extra").hidden = !pickFood.has("extra");
 }
 function openForm(preFood, preJob) {
+  track(S.me && S.families.has(S.me.fid) ? "rsvp_edit_open" : "rsvp_open");
   const fam = S.me && S.families.get(S.me.fid), p = S.priv || {};
   S.editing = true;
   $("#f-family").value = fam ? fam.name : ""; $("#f-parent").value = p.parent || ""; $("#f-email").value = p.email || "";
@@ -695,6 +705,7 @@ let stepI = 0;
 const steps = () => $$("#rsvp-form .step");
 function showStep(i) {
   const all = steps(), last = i === all.length - 1, editing = S.me && S.families.has(S.me.fid);
+  if (!(S.me && S.families.has(S.me.fid))) track("rsvp_step", { step: i + 1 });
   stepI = i; all.forEach((el, j) => { el.hidden = j !== i; });
   $("#flow-bar").style.width = ((i + 1) / all.length * 100) + "%";
   $("#flow-back").style.visibility = i ? "visible" : "hidden";
@@ -749,6 +760,7 @@ async function submitForm(e) {
     S.me = { fid, key }; S.priv = { ...(S.priv || {}), ...priv };
     store.set("xmas-me", JSON.stringify(S.me));
     if (!S.info) S.info = await B.getInfo(PARTY).catch(() => null);
+    track(isNew ? "rsvp_done" : "rsvp_changed");
     if (isNew) { S.justBooked = true; sendConfirmation(key); horn(); }
     boardPicks = null; closeForm(); render();
     $("#cta").scrollIntoView({ behavior: "smooth", block: "center" });
@@ -771,7 +783,7 @@ async function saveBoard() {
   const mine = myClaims("food-"), add = sel.filter((x) => !mine.includes(x)).map((x) => "food-" + x), del = mine.filter((x) => !sel.includes(x)).map((x) => "food-" + x);
   if (!sel.length && !(S.families.get(S.me.fid).extra || {}).dish && !confirm("Bring nothing from the list? You can still bring something else from Change our RSVP.")) return;
   $("#food-go").disabled = true;
-  try { await B.save({ fid: S.me.fid, key: S.me.key, isNew: false, pub: null, add, del }); boardPicks = null; renderFood(); toast("Saved what you're bringing."); }
+  try { await B.save({ fid: S.me.fid, key: S.me.key, isNew: false, pub: null, add, del }); boardPicks = null; renderFood(); track("food_saved", { items: sel.length }); toast("Saved what you're bringing."); }
   catch (e) { console.warn(e); boardPicks = null; renderFood(); toast("Someone just took one of those. Check the list and try again."); }
   finally { $("#food-go").disabled = false; }
 }
@@ -789,6 +801,7 @@ async function claim(kind, id, on) {
 }
 
 async function notComing() {
+  track("rsvp_cancel_tap");
   if (!confirm("Take your family off the list? Your food and activity picks will open up for others.")) return;
   const del = [...S.claims].filter(([, fid]) => fid === mineFid()).map(([s]) => s);
   try { await B.save({ fid: S.me.fid, key: S.me.key, isNew: false, priv: { cancelled: true }, del, drop: true }); closeForm(); render(); toast("We'll miss you. You can RSVP again any time."); }
