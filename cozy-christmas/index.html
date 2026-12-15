@@ -462,8 +462,8 @@ th { background: var(--card); font-weight: 600; }
   <section class="car" id="host" aria-labelledby="host-h" hidden style="margin-top:22px">
     <h2 id="host-h">Hosts</h2>
     <form id="host-signin" hidden>
-      <div class="field"><label for="f-host-email">Your email</label><input id="f-host-email" type="email" autocomplete="email" required></div>
-      <button class="btn" type="submit">Email me a sign-in link</button>
+      <div class="field"><label for="f-host-pw">Host password</label><input id="f-host-pw" type="password" autocomplete="current-password" required></div>
+      <button class="btn" type="submit">Open the host page</button>
       <p class="msg" id="host-msg" role="status"></p>
     </form>
     <div id="host-body" hidden style="display:grid;gap:16px">
@@ -516,6 +516,8 @@ const famName = (fid) => (S.families.get(fid) || {}).name || "A family";
 
 // ---------- backends ----------
 const FB_CONFIG = { apiKey: "AIzaSyDOTpQvHNRH-6CPmRBasE2wgd46FlQsAC4", authDomain: "friendsgiving-clyon.firebaseapp.com", projectId: "friendsgiving-clyon", storageBucket: "friendsgiving-clyon.firebasestorage.app", messagingSenderId: "102434762511", appId: "1:102434762511:web:40383248c52934d0d7d87a" };
+// the one shared host account; the password is never in this page
+const HOST_ACCOUNT = "cozy-hosts@clyon.dev";
 const FB_SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
 
 async function firebaseBackend() {
@@ -556,6 +558,7 @@ async function firebaseBackend() {
     onPrivates: (cb) => F.onSnapshot(F.collection(fs, "xmasPrivate"), (sn) => cb(snapMap(sn))),
     onInfos: (cb) => F.onSnapshot(F.collection(fs, "xmasInfo"), (sn) => cb(snapMap(sn))),
     setInfo: (invite, data) => F.setDoc(d("xmasInfo", invite), data, { merge: true }),
+    signInPassword: (pw) => A.signInWithEmailAndPassword(auth, HOST_ACCOUNT, pw),
     sendLink: (email) => A.sendSignInLinkToEmail(auth, email, { url: location.origin + location.pathname + "#host", handleCodeInApp: true })
   };
 }
@@ -586,7 +589,7 @@ function fakeBackend() {
     },
     adopt: async (fid, key) => { owner = { fid, key }; },
     onPrivates: (cb) => { subs.p.push(cb); cb(new Map(privs)); }, onInfos: (cb) => { subs.i.push(cb); cb(new Map(infos)); },
-    setInfo: async (i, data) => { infos.set(i, { ...(infos.get(i) || {}), ...data }); emit(); }, sendLink: async () => {}
+    setInfo: async (i, data) => { infos.set(i, { ...(infos.get(i) || {}), ...data }); emit(); }, sendLink: async () => {}, signInPassword: async () => {}
   };
 }
 
@@ -891,9 +894,10 @@ $("#save-address").onclick = async () => {
   try { await B.setInfo(inv, { address }); toast("Address saved."); } catch (e) { toast("Couldn't save the address."); }
 };
 $("#host-signin").addEventListener("submit", async (e) => {
-  e.preventDefault(); const email = $("#f-host-email").value.trim(); if (!email) return;
-  try { await B.sendLink(email); store.set("xmas-host-email", email); $("#host-msg").textContent = "Check your email for the sign-in link. Open it on this device."; }
-  catch (err) { $("#host-msg").textContent = "Couldn't send the link. Check the email and try again."; }
+  e.preventDefault(); const pw = $("#f-host-pw").value; if (!pw) return;
+  $("#host-msg").textContent = "Opening\u2026";
+  try { await B.signInPassword(pw); location.reload(); }
+  catch (err) { $("#host-msg").textContent = "That password didn't work. Try again."; }
 });
 addEventListener("hashchange", () => { if (/(^|[#&])(i|rsvp)=/.test(location.hash)) { location.reload(); return; } renderHost.shown = false; renderHost(); });
 
