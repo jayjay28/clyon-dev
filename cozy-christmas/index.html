@@ -641,7 +641,7 @@ function renderJobs() {
   }).join("")
     + FIXED_JOBS.map(([n, w]) => `<div class="item"><div class="what name">${n}</div><span class="who">${w}</span></div>`).join("");
 }
-function render() { renderCta(); renderFood(); renderJobs(); if (S.host) renderHost(); }
+function render() { renderCta(); renderFood(); renderJobs(); renderHost(); }
 
 // ---------- the RSVP form ----------
 let adults = 1, pickFood = new Set(), pickJob = null;
