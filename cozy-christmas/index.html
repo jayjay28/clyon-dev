@@ -191,7 +191,14 @@ input:focus, textarea:focus, select:focus { border-color: var(--fg); outline: no
 .stop-link { color: var(--red); font-weight: 700; text-decoration: none; }
 .stop-link:hover { text-decoration: underline; }
 
-/* host */
+/* host: #host takes over the whole page */
+body.hosting main > :not(#host) { display: none !important; }
+body.hosting .col { max-width: 1100px; padding-top: 24px; }
+body.hosting #host { margin-top: 0 !important; }
+.host-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.host-top a { color: var(--red); font-weight: 700; text-decoration: none; }
+#host-signin { max-width: 380px; }
+#host-msg { min-height: 1.4em; font-weight: 600; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
 .tile { background: #fff; border: 2px solid var(--fg); border-radius: 12px; padding: 10px 12px; }
 .tile b { display: block; font: 400 28px/1.1 var(--display); color: var(--red); }
@@ -460,7 +467,7 @@ th { background: var(--card); font-weight: 600; }
   </div>
 
   <section class="car" id="host" aria-labelledby="host-h" hidden style="margin-top:22px">
-    <h2 id="host-h">Hosts</h2>
+    <div class="host-top"><h2 id="host-h">Hosts</h2><a href="./">Back to the party page</a></div>
     <form id="host-signin" hidden>
       <div class="field"><label for="f-host-pw">Host password</label><input id="f-host-pw" type="password" autocomplete="current-password" required></div>
       <button class="btn" type="submit">Open the host page</button>
@@ -814,9 +821,10 @@ async function notComing() {
 // ---------- host ----------
 let hostWired = false;
 function renderHost() {
-  $("#host").hidden = location.hash !== "#host";
-  if ($("#host").hidden) return;
-  if (!renderHost.shown) { renderHost.shown = true; setTimeout(() => $("#host").scrollIntoView({ behavior: "smooth" }), 300); }
+  const on = location.hash === "#host";
+  $("#host").hidden = !on; document.body.classList.toggle("hosting", on);
+  if (!on) return;
+  if (!renderHost.shown) { renderHost.shown = true; scrollTo(0, 0); }
   $("#host-signin").hidden = S.host; $("#host-body").hidden = !S.host;
   if (!S.host) return;
   if (!hostWired) { hostWired = true; B.onPrivates((m) => { S.privates = m; renderHost(); }); B.onInfos((m) => { S.infos = m; renderHost(); }); }
@@ -895,9 +903,15 @@ $("#save-address").onclick = async () => {
 };
 $("#host-signin").addEventListener("submit", async (e) => {
   e.preventDefault(); const pw = $("#f-host-pw").value; if (!pw) return;
-  $("#host-msg").textContent = "Opening\u2026";
-  try { await B.signInPassword(pw); location.reload(); }
-  catch (err) { $("#host-msg").textContent = "That password didn't work. Try again."; }
+  const btn = $("#host-signin button"), msg = $("#host-msg");
+  if (!B) { msg.textContent = "Still loading. Try again in a second."; return; }
+  btn.disabled = true; msg.textContent = "Opening\u2026";
+  try { await B.signInPassword(pw); msg.textContent = "Signed in. Loading the list\u2026"; location.reload(); }
+  catch (err) {
+    console.warn(err); btn.disabled = false;
+    msg.textContent = /invalid|wrong-password|user-not-found/.test(err.code || "") ? "That password didn't work. Try again."
+      : /too-many/.test(err.code || "") ? "Too many tries. Wait a few minutes and try again." : "Couldn't sign in (" + (err.code || "error") + "). Try again.";
+  }
 });
 addEventListener("hashchange", () => { if (/(^|[#&])(i|rsvp)=/.test(location.hash)) { location.reload(); return; } renderHost.shown = false; renderHost(); });
 
