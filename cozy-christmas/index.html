@@ -85,6 +85,7 @@ button { font: inherit; cursor: pointer; color: inherit; }
 .btn { min-height: 48px; padding: 0 20px; border-radius: 999px; border: 2px solid var(--fg); background: var(--pine); color: var(--cream); font-weight: 600; font-size: 16px; }
 .btn.big { min-height: 58px; width: 100%; border-width: 3px; background: var(--red); font: 400 24px/1 var(--display); box-shadow: 0 4px 0 var(--fg); transition: transform .12s, box-shadow .12s; }
 .btn.big:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--fg); }
+.btn.pics { display: grid; place-items: center; margin-bottom: 14px; color: var(--cream); text-decoration: none; }
 .btn.line { background: transparent; color: var(--fg); }
 .btn.mine { background: var(--gold); color: var(--fg); }
 .btn.small { min-height: 44px; padding: 0 16px; font-size: 15px; }
@@ -374,6 +375,7 @@ th { background: var(--card); font-weight: 600; }
       <li><svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="#1B1B2F" stroke-width="2.5" stroke-linejoin="round"><path d="M11 5l-7 5 3 5 3-2v15h12V13l3 2 3-5-7-5c-1 2.5-3 3.5-5 3.5S12 7.5 11 5z" fill="#3F6B3E"/><path d="M14 16h.01M18 20h.01M14 24h.01" stroke="#FBF3E2" stroke-width="3" stroke-linecap="round"/></svg><b>Pajamas</b><span>Grown-ups too</span></li>
     </ul>
     <div class="go">
+      <a class="btn big pics" href="pictures/">See the pictures</a>
       <div id="cta"></div>
       <p class="dl">RSVP by Sunday, Dec 20</p>
     </div>
