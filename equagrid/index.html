@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Equagrid: a math crossword for iPhone and iPad</title>
+<meta name="description" content="A number crossword where every line is an equation. One new puzzle a day, plus thousands to practice on.">
+<meta property="og:title" content="Equagrid: Math Crossword">
+<meta property="og:description" content="A number crossword where every line is an equation. One new puzzle a day.">
+<meta property="og:image" content="https://clyon.dev/equagrid/icon.png">
+<link rel="icon" href="icon.png"><link rel="stylesheet" href="style.css">
+</head>
+<body><main>
+<img class="icon" src="icon.png" alt="">
+<h1>Equagrid</h1>
+<p>A crossword made of numbers. Every line is an equation, across or down, and the lines cross. Fill in the dark squares so all of them are true.</p>
+<p id="get">Coming soon to the App Store for iPhone and iPad.</p>
+<div class="shots"><img src="s1.png" alt="A puzzle partly solved"><img src="s3.png" alt="A finished puzzle with the time it took"><img src="s4.png" alt="A practice puzzle"></div>
+<h2>One puzzle a day</h2>
+<p>Everyone gets the same puzzle on the same date. When you finish, you can share a picture of it that gives no answers away.</p>
+<h2>Practice when you like</h2>
+<p>Four levels: Easy is plus and minus only, Medium adds times and divide, Hard is the size of the daily, and Two-Way puts some answers first.</p>
+<h2>Nothing to sign up for</h2>
+<p>There is no account, and it works without the internet.</p>
+<footer><a href="privacy.html">Privacy</a> · <a href="support.html">Support</a></footer>
+</main>
+<script>
+// Shows the App Store link by itself once Apple lists the app.
+function listed(d){if(d.resultCount){document.getElementById('get').innerHTML='<a class="get" href="https://apps.apple.com/app/id6818778695">Get it on the App Store</a>'}}
+</script>
+<script async src="https://itunes.apple.com/lookup?id=6818778695&callback=listed"></script>
+</body></html>
